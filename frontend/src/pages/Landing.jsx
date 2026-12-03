@@ -5,6 +5,7 @@ import loginLogoDark from '../assets/logodarkm.png';
 import heroImg   from '../assets/couverture.png';
 import { useTheme } from '../context/ThemeContext';
 import '../styles/Landing.css';
+import { API_URL } from '../services/api';
 
 function FacebookIcon(props) {
   return (
@@ -57,41 +58,50 @@ export default function Landing({ onAcceder }) {
   const [error,      setError]      = useState('');
   const [loading,    setLoading]    = useState(false);
   const { dark, toggle } = useTheme();
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError('');
+  const cle = licenceKey.trim().toUpperCase();
+  if (!cle) { setError('Entrez votre clé de licence'); return; }
+  setLoading(true);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    if (!licenceKey.trim()) { setError('Entrez votre clé de licence'); return; }
-    setLoading(true);
-    const cle = licenceKey.trim().toUpperCase();
-    if (cle === 'EKAJY-PRO-2025-BM') {
+  try {
+    const res = await fetch(`${API_URL}/licences/activer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: cle }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.message || 'Clé de licence invalide ou expirée');
+      return;
+    }
+
+    localStorage.setItem('licence', cle);
+    localStorage.setItem('licence_type', data.type);
+
+    if (data.type === 'demo') {
+      const r = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'demo@ekajy.fr', mot_de_passe: 'Demo1234!' }),
+      });
+      const d = await r.json();
+      if (!d.success) { setError('Compte démo indisponible'); return; }
+      localStorage.setItem('token', d.token);
+      localStorage.setItem('user', JSON.stringify(d.user));
+      onAcceder('demo', d.user);
+    } else {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      localStorage.setItem('licence', cle);
-      localStorage.setItem('licence_type', 'pro');
       onAcceder('pro', null);
-    } else if (cle === 'EKAJY-DEMO') {
-      try {
-        const res  = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'demo@ekajy.fr', mot_de_passe: 'Demo1234!' }),
-        });
-        const data = await res.json();
-        if (!data.success) { setError('Compte démo indisponible'); setLoading(false); return; }
-        localStorage.setItem('licence', cle);
-        localStorage.setItem('licence_type', 'demo');
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        onAcceder('demo', data.user);
-      } catch {
-        setError('Erreur de connexion au serveur');
-      }
-    } else {
-      setError('Clé de licence invalide ou expirée');
     }
+  } catch {
+    setError('Erreur de connexion au serveur');
+  } finally {
     setLoading(false);
-  };
+  }
+};
 
   return (
     <div className="ld-wrap">

@@ -31,7 +31,11 @@ exports.activer = async (req, res) => {
       [licence.id]
     );
 
-    res.json({ message: 'Licence activée.', code: licence.code });
+    res.json({
+  message: 'Licence activée.',
+  code: licence.code,
+  type: licence.code === 'EKAJY-DEMO' ? 'demo' : 'pro'
+});
   } catch (err) {
     console.error('[licence] activer :', err.message);
     res.status(500).json({
