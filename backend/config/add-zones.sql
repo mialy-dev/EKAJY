@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS zones (
+    id SERIAL PRIMARY KEY,
+    plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    numero VARCHAR(20) NOT NULL,
+    typologie VARCHAR(50) NOT NULL,
+    x FLOAT,
+    y FLOAT,
+    width FLOAT,
+    height FLOAT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_zones_plan ON zones(plan_id);
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS x FLOAT;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS y FLOAT;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS width FLOAT;
+ALTER TABLE zones ADD COLUMN IF NOT EXISTS height FLOAT;
+\echo 'Table zones créée/mise à jour avec succès'

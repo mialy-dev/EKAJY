@@ -1,0 +1,338 @@
+.file-menu {
+  position: absolute;
+  top: 12px;
+  left: 240px;
+
+  width: 750px;
+  max-height: calc(100vh - 100px);
+
+  display: flex;
+
+  background: white;
+  border-radius: 8px;
+
+  box-shadow:
+    0 10px 25px rgba(0, 0, 0, 0.15),
+    0 4px 10px rgba(0, 0, 0, 0.08);
+
+  overflow: hidden;
+  z-index: 9999;
+
+  animation: fileMenuOpen 0.18s ease-out;
+}
+
+@keyframes fileMenuOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Icônes ---- */
+
+.fm-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.fm-icon--blue {
+  color: #2f8fc4;
+}
+
+.fm-icon--amber {
+  color: #f5b942;
+}
+
+.fm-icon--gray {
+  color: #5a5a5a;
+}
+
+.fm-icon--red {
+  color: #df4b3c;
+}
+
+.fm-icon--cloud {
+  width: 18px;
+  height: 18px;
+  color: #8ad0ef;
+}
+
+/* ---- Sidebar (menu) ---- */
+
+.file-menu__sidebar {
+  width: 270px;
+  flex-shrink: 0;
+  background-color: #e7e7e7;
+  padding: 6px 0;
+  overflow-y: auto;
+}
+
+.file-menu__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.file-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 20px;
+  border: none;
+  background-color: transparent;
+  font-size: 14px;
+  color: #333333;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-menu__item:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.file-menu__item--active {
+  background-color: #ffffff;
+  color: #1f6fa8;
+  font-weight: 700;
+}
+
+/* ---- Contenu (projets récents) ---- */
+
+.file-menu__content {
+  flex: 1;
+  padding: 20px 28px;
+  background-color: #ffffff;
+  overflow-y: auto;
+}
+
+.file-menu__title {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b2b2b;
+}
+
+.file-menu__projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.file-menu__project {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: #333333;
+}
+
+.file-menu__project:hover {
+  background-color: #f2f7fb;
+}
+
+.file-menu__project-name {
+  font-weight: 700;
+}
+
+.file-menu__project-date {
+  color: #888888;
+  font-weight: 400;
+}
+
+.file-menu__project-ext {
+  color: #888888;
+  font-weight: 400;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 768px) {
+  .file-menu {
+    top: 60px;
+    left: 10px;
+    width: min(750px, calc(100vw - 20px));
+  }
+
+  .file-menu__sidebar {
+    width: 200px;
+  }
+
+  .file-menu__item span {
+    font-size: 13px;
+  }
+
+  .file-menu__content {
+    padding: 14px 16px;
+  }
+}
+
+/* ── Overlay modal ───────────────────────────────────────────── */
+.file-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+}
+
+.fm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fm-modal {
+  background: #fff;
+  border-radius: 10px;
+  width: min(520px, 92vw);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.fm-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  background: #1e2a3a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.fm-modal-header button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.fm-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px;
+}
+
+.fm-modal-search {
+  width: 100%;
+  height: 34px;
+  border: 1px solid #d7dce3;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 13px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.fm-modal-search:focus {
+  outline: none;
+  border-color: #1e2a3a;
+}
+
+.fm-modal-hint {
+  font-size: 12px;
+  color: #64748b;
+  background: #f0f4ff;
+  border: 1px solid #c7d7f5;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.fm-modal-empty {
+  text-align: center;
+  color: #9aa3b1;
+  font-size: 13px;
+  padding: 20px 0;
+}
+
+.fm-modal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fm-modal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+.fm-modal-item:hover {
+  background: #f0f4ff;
+}
+
+.fm-modal-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e2a3a;
+  flex: 1;
+}
+
+.fm-modal-item-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* ── Table propriétés ────────────────────────────────────────── */
+.fm-props-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fm-props-table tr {
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.fm-props-label {
+  padding: 8px 12px 8px 0;
+  color: #6b7280;
+  font-weight: 600;
+  white-space: nowrap;
+  width: 130px;
+}
+
+.fm-props-val {
+  padding: 8px 0;
+  color: #1e2a3a;
+}
+
+.fm-loading {
+  font-size: 12px;
+  color: #9aa3b1;
+  padding: 4px 0;
+}

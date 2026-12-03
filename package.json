@@ -1,0 +1,27 @@
+{
+  "name": "ekajy",
+  "version": "1.0.0",
+  "description": "Application web dédiée à la rédaction, à la gestion et à l'archivage des procès-verbaux de réunion et de projet",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm install --prefix frontend --include=dev && npm run build --prefix frontend && npm install --prefix backend",
+    "start": "node backend/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/antsasoa308-coder/EKAJY.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/antsasoa308-coder/EKAJY/issues"
+  },
+  "homepage": "https://github.com/antsasoa308-coder/EKAJY#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
+}

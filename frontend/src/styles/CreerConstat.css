@@ -1,0 +1,299 @@
+/* ─── Base ───────────────────────────────────────────────────── */
+.constat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: #eef1f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ─── Tabs ───────────────────────────────────────────────────── */
+.constat-tabs {
+  display: flex;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e6ec;
+  padding: 0 18px;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.constat-tab {
+  padding: 11px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: #8a93a3;
+  border: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.constat-tab:hover  { color: #1e2a3a; }
+.constat-tab.active { color: #1e2a3a; border-bottom: 2px solid #1e2a3a; font-weight: 600; }
+
+/* ─── Body ───────────────────────────────────────────────────── */
+.constat-body {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  overflow-y: auto;
+  background: #eef1f5;
+}
+
+.constat-card {
+  padding: 20px 24px 24px;
+  border: 1px solid #e6e9ef;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.constat-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e2a3a;
+  margin-bottom: 16px;
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e6e9ef;
+}
+
+.constat-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #15803d;
+  background: #e9f9ee;
+  border: 1px solid #bdeccb;
+  border-radius: 14px;
+  padding: 4px 12px;
+  margin-bottom: 18px;
+}
+
+.constat-status-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0d62d1;
+}
+
+/* ─── Fields ─────────────────────────────────────────────────── */
+.constat-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.constat-label {
+  min-width: 170px;
+  font-size: 12.5px;
+  color: #4b5563;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.constat-input,
+.constat-select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #d7dce3;
+  border-radius: 6px;
+  font-size: 12.5px;
+  background: #ffffff;
+  width: 250px;
+  color: #1e2a3a;
+  color-scheme: light;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.constat-input:focus,
+.constat-select:focus {
+  outline: none;
+  border-color: #1e2a3a;
+  box-shadow: 0 0 0 3px rgba(30,42,58,0.10);
+}
+
+.constat-input[type="date"] { position: relative; color: #1e2a3a; }
+.constat-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(20%) sepia(15%) saturate(700%) hue-rotate(170deg); cursor: pointer; opacity: 0.85; }
+.constat-input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+.constat-date-range { font-size: 12px; color: #8a93a3; }
+
+/* ─── Buttons ────────────────────────────────────────────────── */
+.constat-btn-archive {
+  padding: 7px 14px;
+  background: #ffffff;
+  border: 1px solid #d7dce3;
+  border-radius: 18px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1e2a3a;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  margin-top: 18px;
+}
+.constat-btn-archive:hover { background: #f3f5f8; border-color: #c3cad4; }
+
+.constat-btn-import {
+  padding: 7px 16px;
+  background: #ffffff;
+  border: 1px solid #d7dce3;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #1e2a3a;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.constat-btn-import:hover { background: #f3f5f8; border-color: #c3cad4; }
+
+.constat-note        { margin-top: 18px; font-size: 11px; color: #9aa3b1; font-style: italic; }
+.constat-placeholder { padding: 40px; text-align: center; color: #8a93a3; font-size: 13px; }
+
+/* ─── Référence auto ─────────────────────────────────────────── */
+.constat-ref-auto {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  color: #1e3a5f;
+  background: #f0f6ff;
+  width: 250px;
+  display: flex;
+  align-items: center;
+  letter-spacing: .04em;
+}
+
+.constat-ref-placeholder {
+  font-weight: 400;
+  font-family: inherit;
+  color: #94a3b8;
+  font-style: italic;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+/* ─── Actions inline ──────────────────────────────────────────── */
+.constat-actions-inline {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e6e9ef;
+}
+
+.constat-btn-cancel {
+  padding: 9px 22px;
+  background: #ffffff;
+  border: 1px solid #d7dce3;
+  border-radius: 6px;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.constat-btn-cancel:hover { background: #f3f5f8; }
+
+.constat-btn-save {
+  padding: 9px 26px;
+  background: #1e2a3a;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.constat-btn-save:hover { background: #14202e; transform: translateY(-1px); }
+
+/* ─── Niveaux ────────────────────────────────────────────────── */
+.niveaux-list { padding: 4px; }
+.niveau-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  background: #ffffff;
+  border: 1px solid #e6e9ef;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.niveau-item:hover    { background: #f3f7fc; border-color: #c3cad4; }
+.niveau-item.selected { background: #eef3fb; border-color: #1e2a3a; font-weight: 600; }
+.niveau-item input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; accent-color: #1e2a3a; }
+.niveau-item span { color: #1e2a3a; font-size: 13px; }
+
+/* ─── Plans table ────────────────────────────────────────────── */
+.plans-table-container { padding: 0; overflow-x: auto; }
+
+.plans-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e6e9ef;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  font-size: 11px;
+  color: #1e2a3a;
+}
+
+.plans-table thead { background: #f8f9fb; color: #4b5563; }
+.plans-table th,
+.plans-table td { padding: 6px 10px; border: 1px solid #f0f2f5; text-align: center; font-size: 11px; }
+.plans-table th { height: 26px; font-weight: 700; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.03em; color: #4b5563; border-color: #e6e9ef; }
+.plans-table th:first-child, .plans-table td:first-child { width: 40px; text-align: center; }
+.plans-table tbody tr { cursor: pointer; background: #ffffff; transition: background 0.15s; }
+.plans-table tbody tr:nth-child(even) { background: #fbfbfc; }
+.plans-table tbody tr:hover    { background: #f3f7fc; }
+.plans-table tbody tr.selected { background: #eef3fb; font-weight: 600; }
+.plans-table tbody tr.selected:hover { background: #e3ecf9; }
+.plans-table input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; accent-color: #1e2a3a; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .constat-label { min-width: 140px; }
+  .constat-input, .constat-select { width: 200px; }
+}
+
+@media (max-width: 768px) {
+  .constat-tabs { padding: 0 8px; }
+  .constat-tab  { padding: 9px 10px; font-size: 11.5px; }
+  .constat-body { padding: 12px 10px 16px; }
+  .constat-card { padding: 14px 14px 16px; }
+
+  .constat-field { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .constat-label { min-width: 0; }
+  .constat-input, .constat-select { width: 100%; }
+
+  .constat-actions { padding: 10px 14px; gap: 8px; }
+  .plans-table { min-width: 480px; }
+}
+
+@media (max-width: 480px) {
+  .constat-tab { padding: 8px 7px; font-size: 10.5px; }
+  .constat-btn-save, .constat-btn-cancel { padding: 8px 14px; font-size: 12px; }
+  .plans-table { min-width: 400px; }
+}

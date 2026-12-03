@@ -1,0 +1,675 @@
+/* ===================================================================
+   ModalePVMiseEnEau — style "procès-verbal officiel"
+   Palette : bleu marine (autorité / BTP) + terracotta réservé aux
+   alertes (fuite constatée). Numérotation des sections car il s'agit
+   d'un déroulé réel (début > fin > essai > constat).
+=================================================================== */
+
+.mpv-overlay {
+  --mpv-navy-900: #14283f;
+  --mpv-navy-800: #1e3a5f;
+  --mpv-navy-700: #2c527f;
+  --mpv-navy-100: #e6ecf3;
+  --mpv-navy-50:  #f3f6fa;
+  --mpv-ink:      #16212e;
+  --mpv-ink-soft: #55677c;
+  --mpv-line:     #d7e0ea;
+  --mpv-line-soft:#e9eef4;
+  --mpv-alert:    #b3462c;
+  --mpv-alert-bg: #fbf0ec;
+  --mpv-ok:       #2f7a52;
+  --mpv-paper:    #ffffff;
+
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 33, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 1000;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: mpv-fade-in 0.15s ease-out;
+}
+
+@keyframes mpv-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.mpv-modal {
+  background: var(--mpv-paper);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  border-radius: 10px;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 33, 0.35), 0 2px 8px rgba(15, 23, 33, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-top: 4px solid var(--mpv-navy-800);
+  animation: mpv-rise-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mpv-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── En-tête ─────────────────────────────────────────────────── */
+
+.mpv-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--mpv-line-soft);
+}
+
+.mpv-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mpv-navy-900);
+  line-height: 1.4;
+}
+
+.mpv-title::before {
+  content: "Procès-verbal";
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--mpv-navy-700);
+  margin-bottom: 4px;
+}
+
+.mpv-close {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: var(--mpv-navy-50);
+  color: var(--mpv-ink-soft);
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mpv-close:hover {
+  background: var(--mpv-navy-100);
+  color: var(--mpv-navy-900);
+}
+
+/* ── Onglets bâtiments ───────────────────────────────────────── */
+
+.mpv-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 14px 24px 0;
+  flex-wrap: wrap;
+  background: var(--mpv-navy-50);
+  border-bottom: 1px solid var(--mpv-line-soft);
+}
+
+.mpv-tab {
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--mpv-ink-soft);
+  border-radius: 6px 6px 0 0;
+  cursor: pointer;
+  position: relative;
+  top: 1px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.mpv-tab:hover {
+  color: var(--mpv-navy-900);
+}
+
+.mpv-tab.is-active {
+  background: var(--mpv-paper);
+  color: var(--mpv-navy-900);
+  box-shadow: inset 0 -2px 0 var(--mpv-navy-800);
+}
+
+.mpv-duplicate-bar {
+  padding: 10px 24px;
+  background: var(--mpv-navy-50);
+  border-bottom: 1px solid var(--mpv-line-soft);
+}
+
+.mpv-btn-duplicate {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border: 1px solid var(--mpv-line);
+  border-radius: 6px;
+  background: var(--mpv-paper);
+  color: var(--mpv-navy-800);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mpv-btn-duplicate::before {
+  content: "⧉";
+  font-size: 12px;
+}
+
+.mpv-btn-duplicate:hover {
+  border-color: var(--mpv-navy-700);
+  background: var(--mpv-navy-100);
+}
+
+/* ── Corps ───────────────────────────────────────────────────── */
+
+.mpv-body {
+  padding: 22px 24px 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.mpv-body::-webkit-scrollbar {
+  width: 8px;
+}
+.mpv-body::-webkit-scrollbar-thumb {
+  background: var(--mpv-line);
+  border-radius: 8px;
+}
+.mpv-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mpv-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mpv-navy-800);
+}
+
+.mpv-section:first-child {
+  margin-top: 0;
+}
+
+.mpv-section::before {
+  counter-increment: mpv-step;
+  content: counter(mpv-step);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding-top: 1px; /* compense l'absence de jambage des chiffres */
+  border-radius: 50%;
+  background: var(--mpv-navy-800);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.mpv-section::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--mpv-line-soft);
+}
+
+.mpv-body {
+  counter-reset: mpv-step;
+}
+
+/* ── Champs ──────────────────────────────────────────────────── */
+
+.mpv-field {
+  margin-bottom: 14px;
+}
+
+.mpv-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.mpv-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mpv-ink-soft);
+  margin-bottom: 6px;
+}
+
+.mpv-input,
+.mpv-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--mpv-ink);
+  background: var(--mpv-paper);
+  border: 1px solid var(--mpv-line);
+  border-radius: 7px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mpv-input::placeholder,
+.mpv-textarea::placeholder {
+  color: #9aabbd;
+}
+
+.mpv-input:focus,
+.mpv-textarea:focus {
+  outline: none;
+  border-color: var(--mpv-navy-700);
+  box-shadow: 0 0 0 3px var(--mpv-navy-100);
+}
+
+.mpv-textarea {
+  margin-top: 10px;
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* ── Personnes ───────────────────────────────────────────────── */
+
+.mpv-person-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mpv-person-row .mpv-input {
+  flex: 1;
+}
+
+.mpv-btn-remove {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--mpv-line);
+  background: var(--mpv-paper);
+  color: #9aabbd;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+
+.mpv-btn-remove:hover {
+  border-color: var(--mpv-alert);
+  color: var(--mpv-alert);
+  background: var(--mpv-alert-bg);
+}
+
+.mpv-btn-add {
+  margin-top: 2px;
+  margin-bottom: 4px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mpv-navy-800);
+  background: var(--mpv-navy-50);
+  border: 1px dashed var(--mpv-navy-100);
+  border-radius: 7px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mpv-btn-add:hover {
+  background: var(--mpv-navy-100);
+  border-color: var(--mpv-navy-700);
+}
+
+/* ── Constat (radios) ────────────────────────────────────────── */
+
+.mpv-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid var(--mpv-line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--mpv-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mpv-radio-row:hover {
+  border-color: var(--mpv-navy-700);
+}
+
+.mpv-radio-row:has(input:checked) {
+  border-color: var(--mpv-navy-800);
+  background: var(--mpv-navy-50);
+}
+
+.mpv-radio-row input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--mpv-navy-800);
+  cursor: pointer;
+}
+
+/* ── Pied ────────────────────────────────────────────────────── */
+
+.mpv-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--mpv-line-soft);
+  background: var(--mpv-navy-50);
+}
+
+/* Sélection des lots à exporter */
+.mpv-lots-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mpv-lots-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #64748b;
+  margin: 0;
+}
+
+.mpv-lots-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.mpv-lot-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mpv-lot-check input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: #3b82f6;
+}
+
+.mpv-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Toggle mode d'export */
+.mpv-export-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mpv-export-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.mpv-toggle-btn {
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  border-right: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.mpv-toggle-btn:last-child {
+  border-right: none;
+}
+.mpv-toggle-btn.active {
+  background: #1e293b;
+  color: #fff;
+}
+.mpv-toggle-btn:hover:not(.active) {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.mpv-export-mode-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 0;
+  font-style: italic;
+}
+
+.mpv-btn-cancel,
+.mpv-btn-confirm {
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.mpv-btn-cancel {
+  background: var(--mpv-paper);
+  border-color: var(--mpv-line);
+  color: var(--mpv-ink-soft);
+}
+
+.mpv-btn-cancel:hover {
+  border-color: var(--mpv-ink-soft);
+  color: var(--mpv-ink);
+}
+
+.mpv-btn-confirm {
+  background: var(--mpv-navy-800);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(20, 40, 63, 0.25);
+}
+
+.mpv-btn-confirm:hover:not(:disabled) {
+  background: var(--mpv-navy-900);
+}
+
+.mpv-btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .mpv-overlay { padding: 0; align-items: flex-end; }
+  .mpv-modal { max-width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; }
+  .mpv-row2 { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* ── Accessibilité : focus clavier visible ──────────────────── */
+
+.mpv-tab:focus-visible,
+.mpv-close:focus-visible,
+.mpv-btn-duplicate:focus-visible,
+.mpv-btn-add:focus-visible,
+.mpv-btn-remove:focus-visible,
+.mpv-btn-cancel:focus-visible,
+.mpv-btn-confirm:focus-visible {
+  outline: 2px solid var(--mpv-navy-700);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpv-overlay, .mpv-modal { animation: none; }
+}
+
+/* ── Logo PV ─────────────────────────────────────────────────── */
+
+.mpv-logo-bar {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--mpv-line-soft);
+  background: var(--mpv-navy-50);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mpv-logo-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mpv-navy-800);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mpv-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mpv-logo-preview {
+  height: 36px;
+  max-width: 120px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--mpv-line);
+  background: #fff;
+  padding: 3px 6px;
+}
+
+.mpv-logo-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mpv-navy-800);
+  background: var(--mpv-paper);
+  border: 1px solid var(--mpv-line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.mpv-logo-btn:hover {
+  background: var(--mpv-navy-100);
+  border-color: var(--mpv-navy-700);
+}
+
+.mpv-logo-remove {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--mpv-line);
+  border-radius: 6px;
+  background: var(--mpv-paper);
+  color: #9aabbd;
+  font-size: 11px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s;
+}
+
+.mpv-logo-remove:hover {
+  border-color: var(--mpv-alert);
+  color: var(--mpv-alert);
+  background: var(--mpv-alert-bg);
+}
+
+/* ── Responsive supplémentaire ──────────────────────────────── */
+
+@media (max-width: 640px) {
+  .mpv-overlay { padding: 0; align-items: flex-end; }
+  .mpv-modal {
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 16px 16px 0 0;
+    border-top: 4px solid var(--mpv-navy-800);
+  }
+  .mpv-row2 { grid-template-columns: 1fr; gap: 4px; }
+  .mpv-header { padding: 16px 16px 14px; }
+  .mpv-body   { padding: 16px 16px 8px; }
+  .mpv-footer { padding: 12px 16px; }
+  .mpv-logo-bar { padding: 10px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+@media (max-width: 400px) {
+  .mpv-title { font-size: 14px; }
+  .mpv-tabs  { padding: 10px 12px 0; }
+  .mpv-tab   { padding: 6px 10px; font-size: 11.5px; }
+}
+
+/* ── Panneau paramètres en-tête (Quitus) ────────────────────── */
+.mpv-entete-panel {
+  border-top: 1px solid var(--mpv-line-soft);
+  border-bottom: 1px solid var(--mpv-line-soft);
+  background: var(--mpv-navy-50);
+  padding: 16px 24px;
+}
+
+.mpv-entete-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--mpv-navy-800);
+  margin-bottom: 12px;
+}
+
+.mpv-entete-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mpv-entete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}

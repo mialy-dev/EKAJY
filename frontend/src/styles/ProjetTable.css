@@ -1,0 +1,81 @@
+.table-wrap {
+  margin: 0 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 0;
+}
+
+.proj-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+}
+
+.proj-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.proj-table th {
+  background: #ffffff;
+  color: rgb(0, 0, 0);
+  padding: 5px 8px;
+  text-align: left;
+  font-weight: 600;
+  border: 1px solid #727b84;
+}
+
+.proj-table td {
+  padding: 4px 8px;
+  border: 1px solid #cde;
+  background: white;
+  color: #000;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.proj-table tr.row-selected td { background: #ffff00; }
+.proj-table tr:hover td         { background: #f0f8ff; }
+.proj-table tr.row-selected:hover td { background: #ffff99; }
+
+.cell-nature {
+  background: #00d4b0;
+  text-align: center;
+  font-weight: 700;
+  color: #003a30;
+}
+
+.cell-phase { text-align: center; font-size: 10px; }
+
+.cell-phase.phase-yellow { background: #ffff00; color: #5a4a00; font-weight: 700; }
+.cell-phase.phase-orange { background: #ffa500; color: #5a2500; font-weight: 700; }
+.cell-phase.phase-green  { background: #90ee90; color: #1a4a1a; font-weight: 700; }
+
+.cell-date { text-align: center; white-space: nowrap; }
+
+/* ─── Bâtiments (badges) ── */
+.cell-batiments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.batiment-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #e8eef5;
+  border: 1px solid #c2d2e3;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #1e2a3a;
+  white-space: nowrap;
+}
+
+.batiment-more  { background: #d7dce3; color: #4b5563; }
+.batiment-empty { color: #9aa3b1; font-style: italic; }

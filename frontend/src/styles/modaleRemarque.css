@@ -1,0 +1,111 @@
+/* ════════════════════════════════════════════════════════════
+   MODALE REMARQUE — popup du RemarquePanel pour PV mise en eau
+   ════════════════════════════════════════════════════════════ */
+
+.mrq-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+  animation: mrq-fade-in 0.15s ease;
+}
+
+@keyframes mrq-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.mrq-modal {
+  position: relative;
+  background: #eef1f5;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: mrq-slide-in 0.18s ease;
+}
+
+@keyframes mrq-slide-in {
+  from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)     scale(1); }
+}
+
+/* Bouton ✕ superposé en haut à droite de la modale */
+.mrq-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 10;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.18);
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s;
+}
+.mrq-close:hover { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
+
+/* Le RemarquePanel occupe tout l'espace disponible */
+.mrq-modal .remarque-panel {
+  height: 100%;
+  max-height: 88vh;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Corps scrollable à hauteur max */
+.mrq-modal .rp-body {
+  max-height: calc(88vh - 48px);
+  overflow-y: auto;
+}
+
+/* En-tête : on laisse un peu d'espace pour le bouton ✕ */
+.mrq-modal .rp-header {
+  padding-right: 38px;
+}
+
+/* ── Mode sombre ─────────────────────────────────────────── */
+.home-container--dark .mrq-modal {
+  background: #1e293b;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.home-container--dark .mrq-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+.home-container--dark .mrq-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .mrq-overlay  { padding: 0; align-items: flex-end; }
+  .mrq-modal    {
+    max-width: 100%;
+    border-radius: 14px 14px 0 0;
+    max-height: 92vh;
+    animation: mrq-slide-up 0.2s ease;
+  }
+  @keyframes mrq-slide-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .mrq-modal .rp-body { max-height: calc(92vh - 48px); }
+}

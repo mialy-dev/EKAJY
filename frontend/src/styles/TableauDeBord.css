@@ -1,0 +1,222 @@
+.tdb-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tdb-modal {
+  background: #fff;
+  border-radius: 8px;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+}
+
+.tdb-modal--wide { width: 720px; }
+
+.tdb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #1e3a5f, #2563eb);
+  color: #fff;
+  border-radius: 8px 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tdb-header button {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.8;
+  padding: 2px;
+}
+.tdb-header button:hover { opacity: 1; }
+
+.tdb-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tdb-loading {
+  text-align: center;
+  color: #888;
+  padding: 30px 0;
+  font-size: 13px;
+}
+
+.tdb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tdb-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.tdb-blue   { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.tdb-indigo { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+.tdb-red    { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+.tdb-green  { background: #f0fdf4; border-color: #bbf7d0; color: #16a34a; }
+.tdb-orange { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+.tdb-gray   { background: #f9fafb; border-color: #e5e7eb; color: #374151; }
+
+.tdb-card-val  { font-size: 26px; font-weight: 800; line-height: 1; }
+.tdb-card-lbl  { font-size: 11px; font-weight: 600; margin-top: 2px; }
+.tdb-card-sub  { font-size: 10px; opacity: 0.7; margin-top: 1px; }
+
+.tdb-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+/* Relances */
+.tdb-relance-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tdb-relance-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+.tdb-btn-relance-all {
+  background: #1e3a5f;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tdb-btn-relance-all:hover { background: #2563eb; }
+
+.tdb-relance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.tdb-relance-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  transition: opacity 0.3s;
+}
+
+.tdb-relance-item.tdb-relance-sent {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  opacity: 0.7;
+}
+
+.tdb-relance-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.tdb-relance-num  { font-size: 11px; font-weight: 700; color: #dc2626; }
+.tdb-relance-text { font-size: 12px; font-weight: 600; color: #111; }
+.tdb-relance-meta { font-size: 10px; color: #6b7280; }
+
+.tdb-relance-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tdb-relance-date {
+  font-size: 11px;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.tdb-retard { color: #dc2626; font-weight: 700; }
+
+.tdb-btn-relance {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tdb-btn-relance:hover { background: #b91c1c; }
+
+.tdb-relance-ok {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.tdb-relance-note {
+  font-size: 10px;
+  color: #9ca3af;
+  margin-top: 12px;
+  font-style: italic;
+}
+
+.tdb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 0;
+  color: #374151;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .tdb-grid { grid-template-columns: repeat(2, 1fr); }
+  .tdb-modal--wide { width: 95vw; }
+}

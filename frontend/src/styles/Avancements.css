@@ -1,0 +1,367 @@
+/* ── Header ─────────────────────────────────────────────────────────────────── */
+.av-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.av-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin: 0;
+}
+.av-search {
+  height: 30px;
+  border: 1px solid #d7dce3;
+  padding: 0 10px;
+  font-size: 12px;
+  width: 220px;
+  border-radius: 4px;
+}
+
+/* ── Résumé global ──────────────────────────────────────────────────────────── */
+.av-summary {
+  display: flex;
+  gap: 10px;
+  padding: 8px 16px 12px;
+  flex-wrap: wrap;
+}
+.av-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f0f4f8;
+  border: 1px solid #d7dce3;
+  border-radius: 6px;
+  padding: 10px 18px;
+  min-width: 90px;
+}
+.av-stat-card.av-stat-red    { background: #fee2e2; border-color: #fca5a5; }
+.av-stat-card.av-stat-orange { background: #fef3c7; border-color: #fcd34d; }
+.av-stat-card.av-stat-green  { background: #dcfce7; border-color: #86efac; }
+.av-stat-val { font-size: 22px; font-weight: 800; color: #1e3a5f; line-height: 1; }
+.av-stat-lbl { font-size: 10px; color: #6b7280; margin-top: 3px; text-align: center; }
+
+/* ── Barre progression ──────────────────────────────────────────────────────── */
+.av-bar-wrap  { display: flex; align-items: center; gap: 8px; }
+.av-bar-bg    { flex: 1; height: 14px; background: #e5e7eb; border-radius: 7px; overflow: hidden; min-width: 100px; }
+.av-bar-fill  { height: 100%; border-radius: 7px; transition: width 0.5s ease; }
+.av-bar-pct   { font-size: 13px; font-weight: 800; min-width: 38px; text-align: right; }
+
+/* ── Tableau ────────────────────────────────────────────────────────────────── */
+.av-row-clickable          { cursor: pointer; transition: background 0.15s; }
+.av-row-clickable:hover    { background: #f0f4ff; }
+.av-row-selected           { background: #e8eeff !important; }
+
+/* Colonne Progression mise en avant */
+.av-col-progression {
+  background: #f0fdf4;
+  border-left: 2px solid #86efac;
+  min-width: 200px;
+  padding: 10px 14px !important;
+}
+.av-col-progression-header {
+  background: #dcfce7 !important;
+  border-left: 2px solid #86efac;
+  color: #15803d !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.av-row-clickable:hover .av-col-progression { background: #dcfce7; }
+.av-row-selected .av-col-progression         { background: #bbf7d0 !important; }
+
+/* ── Drawer overlay ─────────────────────────────────────────────────────────── */
+.av-drawer-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+}
+.av-drawer {
+  position: fixed; top: 0; right: 0;
+  width: 480px; max-width: 95vw; height: 100vh;
+  background: #f8f9fb;
+  box-shadow: -4px 0 32px rgba(0,0,0,0.18);
+  z-index: 201;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Drawer header ──────────────────────────────────────────────────────────── */
+.av-drawer-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 16px 16px 14px;
+  background: #1e3a5f;
+  flex-shrink: 0;
+}
+.av-drawer-pretitle {
+  font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.6);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 2px;
+}
+.av-drawer-title { font-size: 15px; font-weight: 700; color: #fff; }
+.av-drawer-close {
+  background: rgba(255,255,255,0.15); border: none; cursor: pointer;
+  font-size: 13px; color: #fff; padding: 4px 8px; border-radius: 4px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 28px; min-height: 28px;
+}
+.av-drawer-close:hover { background: rgba(255,255,255,0.25); }
+
+/* ── Drawer body ────────────────────────────────────────────────────────────── */
+.av-drawer-body { flex: 1; overflow-y: auto; padding: 14px 14px 20px; -webkit-overflow-scrolling: touch; }
+
+/* ── KPI grid ───────────────────────────────────────────────────────────────── */
+.av-kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 12px;
+}
+.av-kpi {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 6px; border-radius: 8px;
+  border: 1px solid transparent;
+}
+.av-kpi-blue   { background: #dbeafe; border-color: #93c5fd; }
+.av-kpi-red    { background: #fee2e2; border-color: #fca5a5; }
+.av-kpi-orange { background: #fef3c7; border-color: #fcd34d; }
+.av-kpi-green  { background: #dcfce7; border-color: #86efac; }
+.av-kpi-val { font-size: 24px; font-weight: 800; color: #1e2a3a; line-height: 1; }
+.av-kpi-lbl { font-size: 9px; font-weight: 600; color: #6b7280; margin-top: 3px; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── Progression wrap ───────────────────────────────────────────────────────── */
+.av-progress-wrap {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 12px;
+}
+.av-progress-header {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 600; color: #374151; margin-bottom: 6px;
+}
+.av-retard-badge {
+  font-size: 10px; font-weight: 700; color: #dc2626;
+  background: #fee2e2; border: 1px solid #fca5a5;
+  padding: 2px 7px; border-radius: 10px;
+}
+
+/* ── Chart cards ────────────────────────────────────────────────────────────── */
+.av-charts-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 8px;
+}
+.av-chart-card {
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+  padding: 12px; margin-bottom: 8px;
+}
+.av-chart-card.av-chart-full { margin-bottom: 8px; }
+.av-chart-title {
+  font-size: 10px; font-weight: 700; color: #374151;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+}
+.av-chart-empty { color: #9ca3af; font-size: 12px; padding: 8px 0; margin: 0; }
+
+/* ── Donut ──────────────────────────────────────────────────────────────────── */
+.av-donut-wrap  { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.av-donut-svg   { width: 90px; height: 90px; }
+.av-donut-legend { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.av-donut-leg-item {
+  display: flex; align-items: center; gap: 6px; font-size: 11px;
+}
+.av-donut-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.av-donut-leg-lbl { flex: 1; color: #374151; }
+.av-donut-leg-val { font-weight: 700; color: #1e2a3a; }
+
+/* ── Graphique barres verticales (mois) ─────────────────────────────────────── */
+.av-graph-bars {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 90px; padding-bottom: 18px; position: relative;
+}
+.av-graph-col {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.av-graph-val  { font-size: 9px; font-weight: 700; color: #374151; }
+.av-graph-bar-bg {
+  width: 100%; flex: 1; background: #f3f4f6; border-radius: 3px 3px 0 0;
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.av-graph-bar-fill {
+  width: 100%; background: #3b82f6; border-radius: 3px 3px 0 0;
+  transition: height 0.4s ease; min-height: 2px;
+}
+.av-graph-lbl { font-size: 9px; color: #9ca3af; position: absolute; bottom: 0; }
+.av-graph-col  { position: relative; }
+
+/* ── Diagramme lots ─────────────────────────────────────────────────────────── */
+.av-diag { display: flex; flex-direction: column; gap: 7px; }
+.av-diag-legend { display: flex; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+.av-leg {
+  font-size: 10px; font-weight: 600;
+  display: flex; align-items: center; gap: 4px; color: #374151;
+}
+.av-leg::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.av-leg-red::before    { background: #ef4444; }
+.av-leg-orange::before { background: #f59e0b; }
+.av-leg-green::before  { background: #22c55e; }
+.av-diag-row   { display: flex; align-items: center; gap: 8px; }
+.av-diag-lot   { width: 90px; font-size: 11px; color: #374151; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.av-diag-bars  { flex: 1; display: flex; height: 18px; border-radius: 3px; overflow: hidden; background: #f3f4f6; min-width: 0; }
+.av-diag-seg   { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; min-width: 16px; transition: width 0.4s ease; }
+.av-diag-seg-red    { background: #ef4444; }
+.av-diag-seg-orange { background: #f59e0b; }
+.av-diag-seg-green  { background: #22c55e; }
+.av-diag-total { font-size: 10px; font-weight: 700; color: #6b7280; min-width: 18px; text-align: right; }
+
+/* ── Intervenants ───────────────────────────────────────────────────────────── */
+.av-interv-list { display: flex; flex-direction: column; gap: 7px; }
+.av-interv-row  { display: flex; align-items: center; gap: 8px; }
+.av-interv-name { width: 100px; font-size: 11px; color: #374151; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.av-interv-bars { flex: 1; display: flex; height: 18px; border-radius: 3px; overflow: hidden; background: #f3f4f6; min-width: 0; }
+.av-interv-seg  { display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; min-width: 16px; transition: width 0.4s ease; }
+.av-interv-red   { background: #ef4444; }
+.av-interv-green { background: #22c55e; }
+.av-interv-total { font-size: 10px; font-weight: 700; color: #6b7280; min-width: 18px; text-align: right; }
+
+/* ── Section titre ──────────────────────────────────────────────────────────── */
+.av-section-title {
+  font-size: 10px; font-weight: 700; color: #374151;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin: 14px 0 8px;
+}
+
+/* ── Liste réserves ─────────────────────────────────────────────────────────── */
+.av-reserve-list { display: flex; flex-direction: column; gap: 8px; }
+.av-reserve-item {
+  border: 1px solid #e5e7eb; border-radius: 6px;
+  padding: 10px 12px; background: #fff;
+}
+.av-reserve-urgent { border-color: #fca5a5; background: #fff8f8; }
+.av-reserve-filtres {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 8px; padding: 6px 8px;
+  background: #f8f9fb; border: 1px solid #e5e7eb; border-radius: 6px;
+}
+.av-reserve-filtre-sel {
+  font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px;
+  padding: 3px 6px; background: #fff; color: #374151; cursor: pointer;
+  min-height: 26px;
+}
+.av-reserve-filtre-reset {
+  font-size: 11px; border: 1px solid #fca5a5; border-radius: 4px;
+  padding: 3px 7px; background: #fee2e2; color: #dc2626; cursor: pointer;
+  min-height: 26px;
+}
+.av-reserve-filtre-count {
+  font-size: 10px; color: #9ca3af; margin-left: auto;
+}
+.av-statut-select {
+  font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid #d1d5db;
+  padding: 2px 6px; cursor: pointer; background: #fff;
+  min-height: 26px;
+}
+.av-reserve-top    { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.av-reserve-num    { font-size: 11px; font-weight: 700; color: #6b7280; min-width: 28px; }
+.av-reserve-delai  { font-size: 11px; font-weight: 700; margin-left: auto; }
+.av-reserve-remarque { font-size: 12px; color: #1e2a3a; margin-bottom: 6px; line-height: 1.4; }
+.av-reserve-localisation { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+.av-loc-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  display: flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.av-loc-batiment { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.av-loc-lot      { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.av-loc-niveau   { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — TABLETTE / MOBILE (≤ 768px)
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Header */
+  .av-header { flex-direction: column; align-items: flex-start; padding: 12px 12px 8px; }
+  .av-search { width: 100%; height: 36px; font-size: 14px; } /* + grande zone tactile, 16px empêche le zoom iOS si besoin */
+
+  /* Cartes stats : scroll horizontal */
+  .av-summary { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px 12px; gap: 8px; }
+  .av-summary::-webkit-scrollbar { display: none; }
+  .av-stat-card { padding: 8px 12px; min-width: 70px; flex-shrink: 0; }
+  .av-stat-val { font-size: 18px; }
+
+  /* Tableau : colonnes secondaires masquées — garder Progression + Projet + Réserves + Levées */
+  .constats-table-wrap { overflow-x: hidden; }
+  .constats-table { min-width: unset; width: 100%; table-layout: fixed; }
+  .av-col-hide-mobile { display: none !important; }
+
+  /* Colonnes visibles : Progression large, Projet flex, Réserves + Levées compactes */
+  .av-col-progression        { min-width: unset; width: 44%; padding: 8px 8px !important; }
+  .av-col-progression-header { width: 44%; }
+  .av-col-projet             { width: auto; font-size: 12px; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .av-col-nb                 { width: 36px; text-align: center; font-size: 13px; }
+
+  /* Barre progression plus compacte dans le tableau mobile */
+  .av-bar-bg  { min-width: 60px; height: 12px; }
+  .av-bar-pct { font-size: 12px; min-width: 30px; }
+
+  /* Drawer plein écran */
+  .av-drawer { width: 100vw; }
+  .av-drawer-header { padding: 14px 12px 12px; }
+  .av-drawer-close { min-width: 36px; min-height: 36px; font-size: 15px; padding: 6px 10px; }
+  .av-drawer-body { padding: 12px 12px 24px; }
+
+  .av-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .av-charts-row { grid-template-columns: 1fr; }
+
+  /* Zones tactiles agrandies pour les selects et boutons */
+  .av-statut-select,
+  .av-reserve-filtre-sel,
+  .av-reserve-filtre-reset {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* Libellés lot / intervenant : réduits pour laisser de la place aux barres */
+  .av-diag-lot   { width: 72px; font-size: 10px; }
+  .av-interv-name { width: 76px; font-size: 10px; }
+
+  /* Ligne réserve : le sélecteur de statut passe sous la ligne du haut si besoin */
+  .av-reserve-top { gap: 6px; }
+  .av-reserve-delai { margin-left: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — PETIT MOBILE (≤ 480px)
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .av-stat-card { min-width: 60px; padding: 6px 10px; }
+  .av-stat-val { font-size: 16px; }
+  .av-stat-lbl { font-size: 9px; }
+
+  /* KPI en 2 colonnes reste lisible, mais on resserre le padding */
+  .av-kpi { padding: 10px 4px; }
+  .av-kpi-val { font-size: 20px; }
+  .av-kpi-lbl { font-size: 8px; }
+
+  /* Libellés encore plus compacts */
+  .av-diag-lot   { width: 58px; font-size: 9px; }
+  .av-interv-name { width: 62px; font-size: 9px; }
+  .av-diag-total, .av-interv-total { min-width: 14px; }
+
+  /* Filtres réserves : passage en pleine largeur pour éviter l'écrasement */
+  .av-reserve-filtres { gap: 6px; }
+  .av-reserve-filtre-sel { flex: 1 1 auto; min-width: 100px; }
+  .av-reserve-filtre-count { flex-basis: 100%; margin-left: 0; text-align: right; }
+
+  /* Ligne d'entête réserve : évite le débordement avec 4 éléments sur une ligne */
+  .av-reserve-top { row-gap: 4px; }
+  .av-statut-select { font-size: 10px; padding: 4px 6px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — DESKTOP LARGE (≥ 1400px)
+   Petite amélioration : éviter que les graphiques restent minuscules sur grand écran
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1400px) {
+  .av-drawer { width: 560px; }
+  .av-donut-svg { width: 110px; height: 110px; }
+}

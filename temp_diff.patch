@@ -1,0 +1,678 @@
+diff --git a/frontend/src/pages/Home.jsx b/frontend/src/pages/Home.jsx
+index 40120a0..885fbd5 100644
+--- a/frontend/src/pages/Home.jsx
++++ b/frontend/src/pages/Home.jsx
+@@ -1,4 +1,4 @@
+-import { useState, useRef, useCallback, useEffect } from "react";
++﻿import { useState, useRef, useCallback, useEffect } from "react";
+ import { ClipboardList, FilePlus2, FolderOpen } from "lucide-react";
+ import ProjectCard from "../components/ProjectCard";
+ import "../styles/Home.css";
+@@ -23,16 +23,16 @@ const SIDEBAR_MIN = 80;
+ 
+ const MODES_ANNOTATION = [
+   { id: "annoter",   label: "Annoter",        icon: "+", hint: "Cliquez sur le plan pour placer une annotation", color: "#2dcd2a" },
+-  { id: "deplacer",  label: "Déplacer",       icon: "⤢",  hint: "Glissez une annotation vers sa nouvelle position", color: "#3b82f6" },
++  { id: "deplacer",  label: "DÃ©placer",       icon: "â¤¢",  hint: "Glissez une annotation vers sa nouvelle position", color: "#3b82f6" },
+   { id: "supprimer", label: "Supprimer",      icon: "x", hint: "Cliquez sur une annotation pour la supprimer",    color: "#ef4444" },
+-  { id: "zone",      label: "Marquer zone",   icon: "⬡", hint: "Cliquez pour poser des points, double-clic pour fermer la zone", color: "#8b5cf6" },
++  { id: "zone",      label: "Marquer zone",   icon: "â¬¡", hint: "Cliquez pour poser des points, double-clic pour fermer la zone", color: "#8b5cf6" },
+ ];
+ 
+-// Clé de groupe utilisée quand le constat n'a pas (ou qu'un seul) bâtiment :
++// ClÃ© de groupe utilisÃ©e quand le constat n'a pas (ou qu'un seul) bÃ¢timent :
+ // dans ce cas on garde un seul formulaire / un seul PDF, comme avant.
+ const GROUPE_SANS_BATIMENT = "__constat__";
+ 
+-// Fabrique un jeu de données PV vierge pour un groupe (bâtiment ou constat entier)
++// Fabrique un jeu de donnÃ©es PV vierge pour un groupe (bÃ¢timent ou constat entier)
+ const creerPVInitial = () => ({
+   personnesDebut:     [{ id: `pd_${Date.now()}_${Math.random()}`, nom: "" }],
+   personnesFin:       [{ id: `pf_${Date.now()}_${Math.random()}`, nom: "" }],
+@@ -79,7 +79,7 @@ function PlanNavigation({ plans, planActif, onSelectPlan }) {
+           className={`plan-nav-btn ${planActif?.id === plan.id ? "active" : ""}`}
+           onClick={() => onSelectPlan(plan)}
+         >
+-          <span className="plan-nav-des">{plan.designation || "—"}</span>
++          <span className="plan-nav-des">{plan.designation || "â€”"}</span>
+         </button>
+       ))}
+     </div>
+@@ -123,24 +123,24 @@ function ZonesList({ zones, onDelete, onEditTypologie, constatTitre }) {
+           ) : (
+             <span className="mz-typ" title="Cliquer pour modifier" style={{ cursor: 'pointer' }} onClick={() => setEditingId(z.id)}>{z.typologie}</span>
+           )}
+-          <button className="mz-del" type="button" onClick={() => onDelete(z)}>×</button>
++          <button className="mz-del" type="button" onClick={() => onDelete(z)}>Ã—</button>
+         </li>
+       ))}
+     </ul>
+   );
+ }
+ 
+-// Répartition des zones par bâtiment uniquement (les niveaux/plans d'un
+-// même bâtiment sont additionnés ensemble, pas distingués), avec le
+-// plafond configuré pour chaque bâtiment (nb_logements_total).
++// RÃ©partition des zones par bÃ¢timent uniquement (les niveaux/plans d'un
++// mÃªme bÃ¢timent sont additionnÃ©s ensemble, pas distinguÃ©s), avec le
++// plafond configurÃ© pour chaque bÃ¢timent (nb_logements_total).
+ function ZonesParBatiment({ toutesZonesChantier, plans, batimentsConfig, dark }) {
+   if (!toutesZonesChantier.length) {
+-    return <p className="panel-empty">Aucune zone créée sur le chantier.</p>;
++    return <p className="panel-empty">Aucune zone crÃ©Ã©e sur le chantier.</p>;
+   }
+ 
+   const parBatiment = toutesZonesChantier.reduce((acc, z) => {
+     const plan = plans?.find((p) => p.id === z.plan_id);
+-    const bat = z.batiment || plan?.batiment || "Non défini";
++    const bat = z.batiment || plan?.batiment || "Non dÃ©fini";
+     acc[bat] = (acc[bat] || 0) + 1;
+     return acc;
+   }, {});
+@@ -161,16 +161,16 @@ function ZonesParBatiment({ toutesZonesChantier, plans, batimentsConfig, dark })
+   );
+ }
+ 
+-// Saisie du nombre total de logements par bâtiment, RESSAISIE À CHAQUE
+-// CONSTAT. La somme de tous les bâtiments ne doit jamais dépasser
+-// nbZonesMax (projets.nb_zones_travaux) — validé aussi côté serveur.
++// Saisie du nombre total de logements par bÃ¢timent, RESSAISIE Ã€ CHAQUE
++// CONSTAT. La somme de tous les bÃ¢timents ne doit jamais dÃ©passer
++// nbZonesMax (projets.nb_zones_travaux) â€” validÃ© aussi cÃ´tÃ© serveur.
+ //
+-// NOTE : `valeurs` est un état dérivé des props (batimentsDetectes /
+-// batimentsConfig) mais éditable par l'utilisateur avant validation.
+-// Au lieu d'un useEffect qui appelle setValeurs de façon synchrone
+-// (ce qui déclenche un rendu en cascade), on ajuste l'état PENDANT le
+-// rendu en comparant une "clé" représentant les props précédentes —
+-// c'est le pattern recommandé par React pour ce cas précis :
++// NOTE : `valeurs` est un Ã©tat dÃ©rivÃ© des props (batimentsDetectes /
++// batimentsConfig) mais Ã©ditable par l'utilisateur avant validation.
++// Au lieu d'un useEffect qui appelle setValeurs de faÃ§on synchrone
++// (ce qui dÃ©clenche un rendu en cascade), on ajuste l'Ã©tat PENDANT le
++// rendu en comparant une "clÃ©" reprÃ©sentant les props prÃ©cÃ©dentes â€”
++// c'est le pattern recommandÃ© par React pour ce cas prÃ©cis :
+ // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+ function BatimentsConfigPanel({ batimentsDetectes, batimentsConfig, onSave, dark }) {
+   const [valeurs, setValeurs] = useState({});
+@@ -189,7 +189,7 @@ function BatimentsConfigPanel({ batimentsDetectes, batimentsConfig, onSave, dark
+   }
+ 
+   if (!batimentsDetectes.length) {
+-    return <p className="panel-empty">Aucun bâtiment détecté sur les plans.</p>;
++    return <p className="panel-empty">Aucun bÃ¢timent dÃ©tectÃ© sur les plans.</p>;
+   }
+ 
+   const totalConfigure = batimentsConfig.reduce((s, b) => s + Number(b.nb_logements_total || 0), 0);
+@@ -197,7 +197,7 @@ function BatimentsConfigPanel({ batimentsDetectes, batimentsConfig, onSave, dark
+   return (
+     <div style={{ padding: 6 }}>
+       <div style={{ fontSize: 11, marginBottom: 10, color: dark ? "#94a3b8" : "#555" }}>
+-        Total logements configurés : {totalConfigure}
++        Total logements configurÃ©s : {totalConfigure}
+       </div>
+       {batimentsDetectes.map((bat) => {
+         const dejaConfigure = batimentsConfig.some((b) => b.batiment === bat);
+@@ -209,7 +209,7 @@ function BatimentsConfigPanel({ batimentsDetectes, batimentsConfig, onSave, dark
+               {bat}
+               {!dejaConfigure && (
+                 <span style={{ color: "#dc2626", fontWeight: 400, marginLeft: 6, fontSize: 11 }}>
+-                  à renseigner
++                  Ã  renseigner
+                 </span>
+               )}
+             </div>
+@@ -238,6 +238,19 @@ function BatimentsConfigPanel({ batimentsDetectes, batimentsConfig, onSave, dark
+   );
+ }
+ 
++function useOrientation() {
++  const [isPortrait, setIsPortrait] = useState(
++    () => window.matchMedia('(orientation: portrait)').matches
++  );
++  useEffect(() => {
++    const mq = window.matchMedia('(orientation: portrait)');
++    const handler = (e) => setIsPortrait(e.matches);
++    mq.addEventListener('change', handler);
++    return () => mq.removeEventListener('change', handler);
++  }, []);
++  return isPortrait;
++}
++
+ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRetour, userRole, onOuvrirProjet, onOuvrirConstat }) {
+   const [leftW,  setLeftW]  = useState(260);
+   const [rightW, setRightW] = useState(260);
+@@ -245,8 +258,8 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const [rightAllPinned, setRightAllPinned] = useState(false);
+   const containerRef = useRef(null);
+ 
+-  // Thème dark/light : vient du ThemeContext global (déjà géré par le
+-  // bouton de Header.jsx), pas d'état local séparé ici.
++  // ThÃ¨me dark/light : vient du ThemeContext global (dÃ©jÃ  gÃ©rÃ© par le
++  // bouton de Header.jsx), pas d'Ã©tat local sÃ©parÃ© ici.
+   const { dark } = useTheme();
+ 
+   const [constat,       setConstat]       = useState(null);
+@@ -257,14 +270,14 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const [loadingPlan,   setLoadingPlan]   = useState(false);
+   const [generatingPDF, setGeneratingPDF] = useState(false);
+ 
+-  // Données PV mise en eau, PAR GROUPE (un groupe = un bâtiment, sauf si
+-  // le constat n'a pas/qu'un seul bâtiment auquel cas un seul groupe
+-  // GROUPE_SANS_BATIMENT est utilisé) — un PDF sera généré par groupe.
++  // DonnÃ©es PV mise en eau, PAR GROUPE (un groupe = un bÃ¢timent, sauf si
++  // le constat n'a pas/qu'un seul bÃ¢timent auquel cas un seul groupe
++  // GROUPE_SANS_BATIMENT est utilisÃ©) â€” un PDF sera gÃ©nÃ©rÃ© par groupe.
+   const [pvMiseEnEauParBatiment, setPvMiseEnEauParBatiment] = useState({});
+-  // Type de PV (sdb / toiture / null) détecté pour chaque groupe/bâtiment,
+-  // à partir du lot des annotations — calculé juste avant l'ouverture de la
+-  // modale, utilisé pour n'autoriser la duplication qu'entre bâtiments de
+-  // même type et pour signaler les onglets incomplets.
++  // Type de PV (sdb / toiture / null) dÃ©tectÃ© pour chaque groupe/bÃ¢timent,
++  // Ã  partir du lot des annotations â€” calculÃ© juste avant l'ouverture de la
++  // modale, utilisÃ© pour n'autoriser la duplication qu'entre bÃ¢timents de
++  // mÃªme type et pour signaler les onglets incomplets.
+   const [typeParGroupe, setTypeParGroupe] = useState({});
+   const [modalePVOuverte,    setModalePVOuverte]    = useState(false);
+   const [modaleGeneriqueOuverte, setModaleGeneriqueOuverte] = useState(false);
+@@ -272,12 +285,12 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const [zones,           setZones]           = useState([]);
+ 
+   // Plafond GLOBAL du chantier (projets.nb_zones_travaux) : le total de
+-  // zones, tous bâtiments/niveaux confondus, ne doit jamais le dépasser.
++  // zones, tous bÃ¢timents/niveaux confondus, ne doit jamais le dÃ©passer.
+   const [nbZonesMax,          setNbZonesMax]          = useState(null);
+   const [toutesZonesChantier, setToutesZonesChantier]  = useState([]);
+ 
+-  // Nombre total de logements par bâtiment, RESSAISI À CHAQUE CONSTAT.
+-  // C'est ce nombre qui plafonne les zones DU bâtiment concerné, EN PLUS
++  // Nombre total de logements par bÃ¢timent, RESSAISI Ã€ CHAQUE CONSTAT.
++  // C'est ce nombre qui plafonne les zones DU bÃ¢timent concernÃ©, EN PLUS
+   // du plafond global du chantier ci-dessus.
+   const [batimentsConfig, setBatimentsConfig] = useState([]);
+ 
+@@ -287,7 +300,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const constatOuvert  = isConstats && !!selectedConstatId;
+   const panelsDisabled = !constatOuvert;
+ 
+-  // Récents depuis la base
++  // RÃ©cents depuis la base
+   const [recents, setRecents] = useState([]);
+   useEffect(() => {
+     if (constatOuvert) return;
+@@ -310,10 +323,10 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+     return Math.max(SIDEBAR_MIN, Math.min(byRatio, byCenter));
+   }, []);
+ 
+-  // Reset synchrone de l'état quand selectedConstatId passe à "aucun
+-  // constat" (fermeture) — ajusté PENDANT le rendu (pattern recommandé
++  // Reset synchrone de l'Ã©tat quand selectedConstatId passe Ã  "aucun
++  // constat" (fermeture) â€” ajustÃ© PENDANT le rendu (pattern recommandÃ©
+   // par React : https://react.dev/learn/you-might-not-need-an-effect),
+-  // pas dans un effect, pour éviter le rendu en cascade.
++  // pas dans un effect, pour Ã©viter le rendu en cascade.
+   const prevSelectedConstatIdRef = useRef(selectedConstatId);
+   if (prevSelectedConstatIdRef.current !== selectedConstatId) {
+     prevSelectedConstatIdRef.current = selectedConstatId;
+@@ -347,7 +360,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       if (data.success) {
+         setConstat(data.data);
+ 
+-        // Total de zones du chantier, tous bâtiments/plans confondus
++        // Total de zones du chantier, tous bÃ¢timents/plans confondus
+         try {
+           const zonesRes = await api.get(`/constats/${id}/zones`);
+           setToutesZonesChantier(zonesRes.data.success ? zonesRes.data.data : []);
+@@ -356,7 +369,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+           setToutesZonesChantier([]);
+         }
+ 
+-        // Plafond global = somme des logements configurés par bâtiment
++        // Plafond global = somme des logements configurÃ©s par bÃ¢timent
+         try {
+           const batRes = await batimentService.obtenirParConstat(id);
+           const bats = batRes.success ? batRes.data : [];
+@@ -364,7 +377,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+           const total = bats.reduce((s, b) => s + Number(b.nb_logements_total || 0), 0);
+           setNbZonesMax(total > 0 ? total : null);
+         } catch (err) {
+-          console.error("Erreur chargement config bâtiments:", err);
++          console.error("Erreur chargement config bÃ¢timents:", err);
+           setBatimentsConfig([]);
+           setNbZonesMax(null);
+         }
+@@ -382,14 +395,14 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         }
+       }
+     } catch (err) {
+-      console.error("❌ Erreur chargement constat :", err);
++      console.error("âŒ Erreur chargement constat :", err);
+     } finally {
+       setLoadingPlan(false);
+     }
+   }, [chargerAnnotations]);
+ 
+-  // Chargement des données du constat (appel API) : ceci reste un
+-  // effect, car c'est une vraie synchronisation avec un système externe
++  // Chargement des donnÃ©es du constat (appel API) : ceci reste un
++  // effect, car c'est une vraie synchronisation avec un systÃ¨me externe
+   // (le serveur), contrairement au reset ci-dessus.
+   // useEffect(() => {
+   //   if (selectedConstatId) {
+@@ -424,14 +437,14 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   };
+ 
+   const handleClickPlan = (x, y) => {
+-    // Vérifier si le clic est dans une zone qui a déjà une annotation
++    // VÃ©rifier si le clic est dans une zone qui a dÃ©jÃ  une annotation
+     const zoneOccupee = zones.find((z) =>
+       x >= z.x && x <= z.x + z.width &&
+       y >= z.y && y <= z.y + z.height &&
+       annotations.some((a) => a.zone_id === z.id)
+     );
+     if (zoneOccupee) {
+-      alert(`La zone ${zoneOccupee.numero} a déjà une annotation.`);
++      alert(`La zone ${zoneOccupee.numero} a dÃ©jÃ  une annotation.`);
+       return;
+     }
+     const nextNum = annotations.length + 1;
+@@ -439,7 +452,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       id:       `temp_${Date.now()}`,
+       x, y,
+       numero:   nextNum,
+-      statut:   "À corriger",
++      statut:   "Ã€ corriger",
+       remarque: "",
+       lot:      "",
+       isTemp:   true,
+@@ -451,7 +464,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const handleClickAnno = (anno) => setAnnoSelec(anno);
+ 
+   const handleMoveAnno = async (annoId, newX, newY) => {
+-    // Une annotation liée à une zone ne peut pas être déplacée
++    // Une annotation liÃ©e Ã  une zone ne peut pas Ãªtre dÃ©placÃ©e
+     const anno = annotations.find((a) => a.id === annoId);
+     if (anno?.zone_id) return;
+     setAnnotations((prev) =>
+@@ -473,28 +486,28 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+           }
+         );
+       } catch (err) {
+-        console.error("Erreur déplacement:", err);
++        console.error("Erreur dÃ©placement:", err);
+       }
+     }
+   };
+ 
+   const handleDeleteAnnoFromPlan = async (anno) => {
+     const msg = anno.zone_id
+-      ? `Supprimer l'annotation ${anno.numero} et sa zone liée ?`
+-      : `Supprimer l'annotation numéro : ${anno.numero} ?`;
++      ? `Supprimer l'annotation ${anno.numero} et sa zone liÃ©e ?`
++      : `Supprimer l'annotation numÃ©ro : ${anno.numero} ?`;
+     if (!window.confirm(msg)) return;
+     try {
+       if (!String(anno.id).startsWith("temp_")) {
+         await api.delete(`/constats/${selectedConstatId}/annotations/${anno.id}`);
+       }
+-      // Si l'annotation est liée à une zone, supprimer aussi la zone
++      // Si l'annotation est liÃ©e Ã  une zone, supprimer aussi la zone
+       if (anno.zone_id) {
+         const zone = zones.find((z) => z.id === anno.zone_id);
+         if (zone) {
+           try {
+             await zoneService.supprimer(selectedConstatId, planActif.id, zone.id);
+           } catch (err) {
+-            console.error("Erreur suppression zone liée:", err);
++            console.error("Erreur suppression zone liÃ©e:", err);
+           }
+           setZones((prev) => prev.filter((z) => z.id !== zone.id));
+           setToutesZonesChantier((prev) => prev.filter((z) => z.id !== zone.id));
+@@ -520,8 +533,8 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+     setAnnoSelec(saved);
+   };
+ 
+-  // Retourne { count, max } de zones pour un bâtiment donné, tous
+-  // niveaux/plans de ce bâtiment confondus.
++  // Retourne { count, max } de zones pour un bÃ¢timent donnÃ©, tous
++  // niveaux/plans de ce bÃ¢timent confondus.
+   const getZonesBatimentInfo = useCallback(
+     (batiment) => {
+       if (!batiment) return { count: 0, max: null };
+@@ -554,14 +567,14 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       setZones((prev) => [...prev, nouvelleZone]);
+       setToutesZonesChantier((prev) => [...prev, nouvelleZone]);
+ 
+-      // ── Annotation automatique au centre de la zone ──────────────
++      // â”€â”€ Annotation automatique au centre de la zone â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+       const nextNum = annotations.length + 1;
+       const annoTemp = {
+         id:       `temp_${Date.now()}`,
+         x:        centerX,
+         y:        centerY,
+         numero:   nextNum,
+-        statut:   "À corriger",
++        statut:   "Ã€ corriger",
+         remarque: "",
+         lot:      "",
+         isTemp:   true,
+@@ -570,9 +583,9 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       setAnnotations((prev) => [...prev, annoTemp]);
+       setAnnoSelec(annoTemp);
+     } catch (err) {
+-      console.error("Erreur création zone :", err);
++      console.error("Erreur crÃ©ation zone :", err);
+       const messageServeur = err?.response?.data?.message || err?.response?.data?.error || "";
+-      alert(messageServeur || "Erreur lors de la création de la zone.");
++      alert(messageServeur || "Erreur lors de la crÃ©ation de la zone.");
+     }
+   };
+ 
+@@ -594,14 +607,14 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       setZones((prev) => prev.filter((z) => z.id !== zone.id));
+       setToutesZonesChantier((prev) => prev.filter((z) => z.id !== zone.id));
+ 
+-      // ── Supprimer l'annotation liée à cette zone ─────────────────
++      // â”€â”€ Supprimer l'annotation liÃ©e Ã  cette zone â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+       const annoLiee = annotations.find((a) => a.zone_id === zone.id);
+       if (annoLiee) {
+         if (!String(annoLiee.id).startsWith("temp_")) {
+           try {
+             await api.delete(`/constats/${selectedConstatId}/annotations/${annoLiee.id}`);
+           } catch (err) {
+-            console.error("Erreur suppression annotation liée:", err);
++            console.error("Erreur suppression annotation liÃ©e:", err);
+           }
+         }
+         setAnnotations((prev) => {
+@@ -628,7 +641,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         alert(res.message || "Erreur lors de l'enregistrement.");
+       }
+     } catch (err) {
+-      console.error("Erreur sauvegarde config bâtiment:", err);
++      console.error("Erreur sauvegarde config bÃ¢timent:", err);
+       const messageServeur = err?.response?.data?.message || "";
+       alert(messageServeur || "Erreur lors de l'enregistrement du nombre de logements.");
+     }
+@@ -660,7 +673,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       pagebreak:   { mode: ["css", "legacy"] },
+     }).from(html).outputPdf('blob');
+ 
+-    // Téléchargement
++    // TÃ©lÃ©chargement
+     const url = URL.createObjectURL(blob);
+     const a   = document.createElement('a');
+     a.href = url; a.download = nomFichier; a.click();
+@@ -673,17 +686,17 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         await documentService.uploader(selectedConstatId, fichier);
+         await constatService.finaliser(selectedConstatId);
+       } catch (err) {
+-        console.warn('Sauvegarde auto PDF échouée :', err);
++        console.warn('Sauvegarde auto PDF Ã©chouÃ©e :', err);
+       }
+     }
+   };
+ 
+-  // Générateurs autres que mise en eau
++  // GÃ©nÃ©rateurs autres que mise en eau
+   const GENERATEURS = {
+-    "PV d'autocontrôle":  genererPVAutocontrole,
+-    "PV fumigène":        genererPVFumigene,
+-    "Levée des réserves": genererPVLeveeReserves,
+-    "Réception":          genererPVReception,
++    "PV d'autocontrÃ´le":  genererPVAutocontrole,
++    "PV fumigÃ¨ne":        genererPVFumigene,
++    "LevÃ©e des rÃ©serves": genererPVLeveeReserves,
++    "RÃ©ception":          genererPVReception,
+     "OPR":                genererPVOPR,
+     "Quitus Travaux":     genererQuitusT,
+     "Quitus GPA":         genererQuitusGPA,
+@@ -693,10 +706,10 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+     try {
+       setGeneratingPDF(true);
+       const data = await constatService.obtenirPlansAvecAnnotations(selectedConstatId);
+-      if (!data.success) throw new Error("Impossible de charger les données du constat");
++      if (!data.success) throw new Error("Impossible de charger les donnÃ©es du constat");
+       const generateur = GENERATEURS[constat?.titre_constat];
+       const logoUtilise = logoEffectif || logoPV;
+-      // Injection automatique des données du constat pour le Quitus Travaux
++      // Injection automatique des donnÃ©es du constat pour le Quitus Travaux
+       const pvDataEnrichi = constat?.titre_constat === "Quitus Travaux"
+         ? {
+             ...pvData,
+@@ -710,16 +723,16 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         : genererPVHTML(constat, data.data, pvDataEnrichi, [], batimentsConfig, null, logoUtilise);
+       await exporterPDF(html);
+     } catch (err) {
+-      console.error("Erreur génération PDF :", err);
+-      alert("Erreur lors de la génération du PDF");
++      console.error("Erreur gÃ©nÃ©ration PDF :", err);
++      alert("Erreur lors de la gÃ©nÃ©ration du PDF");
+     } finally {
+       setGeneratingPDF(false);
+       setModaleGeneriqueOuverte(false);
+     }
+   };
+ 
+-  // Groupes du PV mise en eau : un par bâtiment détecté sur le constat,
+-  // ou un groupe unique si aucun bâtiment n'est défini.
++  // Groupes du PV mise en eau : un par bÃ¢timent dÃ©tectÃ© sur le constat,
++  // ou un groupe unique si aucun bÃ¢timent n'est dÃ©fini.
+   const batimentsDetectes = [
+     ...new Set((constat?.plans || []).map((p) => p.batiment).filter(Boolean)),
+   ];
+@@ -727,8 +740,8 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+     ? batimentsDetectes.map((b) => ({ key: b, label: b }))
+     : [{ key: GROUPE_SANS_BATIMENT, label: constat?.titre_constat || "Constat" }];
+ 
+-  // Génération PV mise en eau : UN PDF PAR GROUPE (bâtiment), chacun ne
+-  // contenant que les plans/zones/config de ce bâtiment, avec ses
++  // GÃ©nÃ©ration PV mise en eau : UN PDF PAR GROUPE (bÃ¢timent), chacun ne
++  // contenant que les plans/zones/config de ce bÃ¢timent, avec ses
+   // propres intervenants et dates saisis dans la modale.
+   const lancerGenerationPDFMultiBatiment = async (pvDataParGroupe) => {
+     try {
+@@ -737,7 +750,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         constatService.obtenirPlansAvecAnnotations(selectedConstatId),
+         api.get(`/constats/${selectedConstatId}/zones`),
+       ]);
+-      if (!data.success) throw new Error("Impossible de charger les données du constat");
++      if (!data.success) throw new Error("Impossible de charger les donnÃ©es du constat");
+       const toutesZones = zonesRes.data?.data || [];
+       await chargerHtml2pdf();
+       const plusieursGroupes = groupesPV.length > 1;
+@@ -750,8 +763,8 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         await exporterPDF(html, plusieursGroupes ? `_${groupe.label}` : "");
+       }
+     } catch (err) {
+-      console.error("Erreur génération PDF :", err);
+-      alert("Erreur lors de la génération du PDF");
++      console.error("Erreur gÃ©nÃ©ration PDF :", err);
++      alert("Erreur lors de la gÃ©nÃ©ration du PDF");
+     } finally {
+       setGeneratingPDF(false);
+       setModalePVOuverte(false);
+@@ -761,7 +774,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const handleClickExportPDF = async () => {
+     const titre = constat?.titre_constat || "";
+     if (titre.startsWith("PV de mise en eau")) {
+-      // Mise en eau : modale multi-bâtiment existante
++      // Mise en eau : modale multi-bÃ¢timent existante
+       try {
+         const data = await constatService.obtenirPlansAvecAnnotations(selectedConstatId);
+         const plansAvecAnnotations = data.success ? data.data : [];
+@@ -773,7 +786,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+         setTypeParGroupe(typesDetectes);
+       } catch (err) {
+         setTypeParGroupe({});
+-        console.error("Erreur détection type mise en eau :", err);
++        console.error("Erreur dÃ©tection type mise en eau :", err);
+       }
+       setPvMiseEnEauParBatiment((prev) => {
+         const next = { ...prev };
+@@ -782,10 +795,10 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       });
+       setModalePVOuverte(true);
+     } else if (GENERATEURS[titre]) {
+-      // Autres types de PV : modale générique
++      // Autres types de PV : modale gÃ©nÃ©rique
+       setModaleGeneriqueOuverte(true);
+     } else {
+-      // Fallback : génération directe sans modale
++      // Fallback : gÃ©nÃ©ration directe sans modale
+       lancerGenerationPDFGenerique({});
+     }
+   };
+@@ -794,9 +807,13 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   const zoneMaxBatimentAtteint = maxZonesBatimentActif != null && nbZonesBatimentActif >= maxZonesBatimentActif;
+   const zoneDisabled = zoneMaxBatimentAtteint;
+   const zoneDisabledReason = zoneMaxBatimentAtteint
+-    ? `Nombre maximum de zones atteint pour le bâtiment "${planActif?.batiment}" (${maxZonesBatimentActif})`
++    ? `Nombre maximum de zones atteint pour le bÃ¢timent "${planActif?.batiment}" (${maxZonesBatimentActif})`
+     : undefined;
+ 
++  const isMobile = window.matchMedia('(max-width: 768px)').matches;
++  const isPortrait = useOrientation();
++  const showRotateHint = isMobile && constatOuvert && isPortrait;
++
+   const leftPanels = [
+     {
+       title: "Navigation",
+@@ -826,7 +843,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       ) : null,
+     },
+     {
+-      title: "Config. bâtiments",
++      title: "Config. bÃ¢timents",
+       content: constatOuvert ? (
+         <BatimentsConfigPanel
+           batimentsDetectes={batimentsDetectes}
+@@ -841,7 +858,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+       content: constatOuvert ? <ZonesList zones={zones} onDelete={handleDeleteZone} onEditTypologie={handleEditTypologieZone} constatTitre={constat?.titre_constat} /> : null,
+     },
+     {
+-      title: "Zones par bâtiment",
++      title: "Zones par bÃ¢timent",
+       content: constatOuvert ? (
+         <ZonesParBatiment
+           toutesZonesChantier={toutesZonesChantier}
+@@ -883,7 +900,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+ 
+   const renderCenter = () => {
+     if (constatOuvert) {
+-      if (loadingPlan) return <div className="plan-empty">Chargement…</div>;
++      if (loadingPlan) return <div className="plan-empty">Chargementâ€¦</div>;
+       return (
+         <div className="constat-center">
+           <div className="constat-bar">
+@@ -902,7 +919,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+                 onClick={handleClickExportPDF}
+                 disabled={generatingPDF}
+               >
+-                {generatingPDF ? "Génération…" : "EXPORTER PDF"}
++                {generatingPDF ? "GÃ©nÃ©rationâ€¦" : "EXPORTER PDF"}
+               </button>
+             </div>
+           </div>
+@@ -924,9 +941,17 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+             nbZonesMax={maxZonesBatimentActif}
+           />
+ 
++          {showRotateHint && (
++            <div className="rotate-hint-overlay">
++              <div className="rotate-hint-box">
++                <div className="rotate-hint-icon">&#8635;</div>
++                <div className="rotate-hint-text">Tournez votre téléphone en mode paysage pour une meilleure expérience</div>
++              </div>
++            </div>
++          )}
+           {/* Barre mobile bas */}
+           <div className="mobile-bottom-bar">
+-            {[{id:'plans',label:'🗺 Plans'},{id:'outils',label:'✏️ Outils'},{id:'remarques',label:'📝 Remarques'}].map(p => (
++            {[{id:'plans',label:'ðŸ—º Plans'},{id:'outils',label:'âœï¸ Outils'},{id:'remarques',label:'ðŸ“ Remarques'}].map(p => (
+               <button key={p.id} className={`mbb-btn${mobilePanel===p.id?' active':''}`}
+                 onClick={() => setMobilePanel(prev => prev===p.id ? null : p.id)}>
+                 {p.label}
+@@ -937,7 +962,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+           {/* Drawer mobile */}
+           {mobilePanel && (
+             <div className="mobile-drawer">
+-              <button className="mobile-drawer-close" onClick={() => setMobilePanel(null)}>✕ Fermer</button>
++              <button className="mobile-drawer-close" onClick={() => setMobilePanel(null)}>âœ• Fermer</button>
+               {mobilePanel === 'plans' && (
+                 <PlanNavigation plans={constat?.plans} planActif={planActif}
+                   onSelectPlan={(p) => { changerPlan(p); setMobilePanel(null); }} />
+@@ -963,12 +988,12 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+     const cards = isConstats
+       ? [
+           { title: "Liste des constats", icon: <ClipboardList size={40} />, onClick: () => setActivePage("liste-constats") },
+-          { title: "Créer un constat",   icon: <FilePlus2 size={40} />,    onClick: () => setActivePage("creer-constat") },
++          { title: "CrÃ©er un constat",   icon: <FilePlus2 size={40} />,    onClick: () => setActivePage("creer-constat") },
+           { title: "Brouillons",         icon: <FolderOpen size={40} />,   onClick: () => setActivePage("brouillons") },
+         ]
+       : [
+           { title: "Liste des projets", icon: <ClipboardList size={40} />, onClick: () => setActivePage("liste") },
+-          ...(userRole === 'editeur' ? [{ title: "Créer un projet", icon: <FilePlus2 size={40} />, onClick: () => setActivePage("creer") }] : []),
++          ...(userRole === 'editeur' ? [{ title: "CrÃ©er un projet", icon: <FilePlus2 size={40} />, onClick: () => setActivePage("creer") }] : []),
+         ];
+ 
+     return (
+@@ -982,10 +1007,10 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+           ))}
+         </div>
+         <div className="home-recent">
+-          <p className="recent-label">Ouvrir un {isConstats ? "constat" : "projet"} récent :</p>
++          <p className="recent-label">Ouvrir un {isConstats ? "constat" : "projet"} rÃ©cent :</p>
+           <ul className="recent-list">
+             {recents.length === 0 && (
+-              <li className="recent-item" style={{ color: '#888', fontStyle: 'italic' }}>Aucun récent</li>
++              <li className="recent-item" style={{ color: '#888', fontStyle: 'italic' }}>Aucun rÃ©cent</li>
+             )}
+             {recents.map((item) => {
+               const cliquable = isConstats || userRole === 'admin';
+@@ -1001,7 +1026,7 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+                 <span className="recent-meta">
+                   {item.adresse || item.projet_nom || ''}
+                   {(item.updated_at || item.created_at)
+-                    ? ' — ' + new Date(item.updated_at || item.created_at).toLocaleDateString('fr-FR')
++                    ? ' â€” ' + new Date(item.updated_at || item.created_at).toLocaleDateString('fr-FR')
+                     : ''}
+                 </span>
+               </li>
+@@ -1070,10 +1095,10 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+               const next = { ...prev };
+               groupesPV.forEach((g) => {
+                 if (g.key === sourceKey) return;
+-                // On ne duplique que vers les bâtiments du MÊME type
+-                // (salle de bains / toiture) : le protocole d'essai diffère
+-                // selon le type, dupliquer vers un type différent n'aurait
+-                // pas de sens. Si le type n'a pas pu être détecté pour l'un
++                // On ne duplique que vers les bÃ¢timents du MÃŠME type
++                // (salle de bains / toiture) : le protocole d'essai diffÃ¨re
++                // selon le type, dupliquer vers un type diffÃ©rent n'aurait
++                // pas de sens. Si le type n'a pas pu Ãªtre dÃ©tectÃ© pour l'un
+                 // des deux groupes, on ne duplique pas non plus (prudence).
+                 if (typeSource == null || typeParGroupe[g.key] !== typeSource) return;
+ 
+@@ -1091,9 +1116,9 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+                   essaiPar:           source.essaiPar,
+                   constat:            source.constat,
+                   localisationFuites: source.localisationFuites,
+-                  // Les dates de mise en eau / fin d'essai restent propres à
+-                  // chaque bâtiment : l'essai est réalisé physiquement à un
+-                  // moment différent pour chacun, on ne les duplique donc pas.
++                  // Les dates de mise en eau / fin d'essai restent propres Ã 
++                  // chaque bÃ¢timent : l'essai est rÃ©alisÃ© physiquement Ã  un
++                  // moment diffÃ©rent pour chacun, on ne les duplique donc pas.
+                 };
+               });
+               return next;
+@@ -1111,4 +1136,6 @@ function Home({ setActivePage, mode = "projets", selectedConstatId = null, onRet
+   );
+ }
+ 
+-export default Home;
+\ No newline at end of file
++export default Home;
++
++

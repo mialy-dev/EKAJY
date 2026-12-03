@@ -1,0 +1,59 @@
+.badge-role        { border-radius: 4px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+.badge-editeur     { background: #dbeafe; color: #1d4ed8; }
+.badge-intervenant { background: #dcfce7; color: #15803d; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 10px;
+  width: min(420px, 100%);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  background: #1e2a3a;
+  color: #fff;
+  font-size: 13px; font-weight: 700;
+}
+.modal-header button { background: none; border: none; color: #fff; cursor: pointer; padding: 2px; }
+
+.modal-form {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 20px 18px;
+}
+.modal-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: #374151; }
+.modal-form input, .modal-form select { height: 34px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #f9fafb; }
+.modal-form input:focus, .modal-form select:focus { outline: none; border-color: #1e2a3a; }
+
+.modal-checkbox { flex-direction: row !important; align-items: center; gap: 8px !important; }
+.modal-checkbox input { height: auto; width: 15px; }
+
+.modal-error { color: #dc2626; font-size: 12px; margin: 0; }
+
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.modal-actions button { padding: 7px 18px; border-radius: 6px; font-size: 13px; border: 1px solid #d1d5db; cursor: pointer; background: #f3f4f6; }
+.modal-actions .btn-primary { background: #1e2a3a; color: #fff; border-color: #1e2a3a; }
+.modal-actions .btn-primary:hover { background: #2d3f56; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .modal-box   { width: min(380px, 96vw); }
+  .modal-form  { padding: 14px 14px; gap: 10px; }
+}
+
+@media (max-width: 480px) {
+  .modal-overlay { padding: 8px; align-items: flex-end; }
+  .modal-box     { width: 100%; border-radius: 14px 14px 0 0; }
+  .modal-actions button { padding: 8px 14px; font-size: 12px; }
+}

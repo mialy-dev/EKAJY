@@ -1,0 +1,284 @@
+/* ─────────────────────────────────────────────────────────
+   Popup de création de zone
+   ───────────────────────────────────────────────────────── */
+
+.zone-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+  padding: 12px;
+  min-width: 220px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  animation: zone-popup-appear 0.14s ease-out;
+}
+
+@keyframes zone-popup-appear {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Compteur "X/Y zones utilisées" */
+.zone-popup-compteur {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: -2px -2px 2px -2px;
+}
+
+/* Wrapper d'un champ (input + suggestions) */
+.zone-popup-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.zone-popup-input,
+.zone-popup-select {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 13px;
+  font-family: inherit;
+  color: #1e293b;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zone-popup-input:hover,
+.zone-popup-select:hover {
+  border-color: #94a3b8;
+}
+
+.zone-popup-input:focus,
+.zone-popup-select:focus {
+  border-color: #1b2644;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(27, 38, 68, 0.08);
+}
+
+.zone-popup-input::placeholder {
+  color: #94a3b8;
+}
+
+.zone-popup-select {
+  cursor: pointer;
+}
+
+/* Liste de suggestions (typologie, numéro lot) */
+.zone-popup-suggestions {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 150px;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  animation: zone-popup-appear 0.1s ease-out;
+}
+
+.zone-popup-suggestion-item {
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: #334155;
+  border-radius: 5px;
+  transition: background 0.1s ease;
+}
+
+.zone-popup-suggestion-item:hover,
+.zone-popup-suggestion-item.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* Indication "nouvelle typologie" */
+.zone-popup-new-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px dashed #7dd3fc;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-top: 2px;
+}
+
+/* Résultat calcul auto surface/périmètre */
+.zone-popup-geo {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-top: 2px;
+}
+
+/* Boutons */
+.zone-popup-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.zone-popup-ok,
+.zone-popup-ann {
+  flex: 1;
+  border: none;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 0;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+}
+
+.zone-popup-ok {
+  background: #1b2644;
+  color: #ffffff;
+}
+.zone-popup-ok:hover  { background: #26355c; }
+.zone-popup-ok:active { transform: scale(0.97); }
+
+.zone-popup-ann {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.zone-popup-ann:hover  { background: #e2e8f0; }
+.zone-popup-ann:active { transform: scale(0.97); }
+
+/* ─────────────────────────────────────────────────────────
+   Calque des zones sur le plan
+   ───────────────────────────────────────────────────────── */
+
+.zone-box {
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.zone-box:hover {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(29, 78, 216, 0.9);
+}
+
+/* ─────────────────────────────────────────────────────────
+   Marqueurs de zones (petit repère discret sur le plan — le
+   nom / numéro complet ne s'affiche qu'au survol, via la
+   tooltip zone-tooltip ci-dessous)
+   ───────────────────────────────────────────────────────── */
+
+.zone-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28), 0 0 0 2px rgba(255, 255, 255, 0.9);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.zone-marker--final {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+.zone-marker--sit {
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+  cursor: pointer;
+}
+
+.zone-marker:hover {
+  transform: translate(-50%, -50%) scale(1.5);
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.32), 0 0 0 2px rgba(255, 255, 255, 0.95);
+  z-index: 60;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Tooltip zone (survol)
+   ───────────────────────────────────────────────────────── */
+
+.zone-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+  font-family: "Segoe UI", Arial, sans-serif;
+  animation: zone-popup-appear 0.12s ease-out;
+}
+
+.zone-tooltip--sit  { border-top: 3px solid #f59e0b; }
+.zone-tooltip--zone { border-top: 3px solid #3b82f6; }
+
+.zone-tooltip-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+.zone-tooltip-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zone-tooltip-meta-sep {
+  color: #cbd5e1;
+}
+
+.zone-tooltip-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.zone-tooltip-title--sit  { color: #92400e; }
+.zone-tooltip-title--zone { color: #1d4ed8; }
+
+.zone-tooltip-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 10px;
+  font-weight: 500;
+  font-style: italic;
+  color: #94a3b8;
+}

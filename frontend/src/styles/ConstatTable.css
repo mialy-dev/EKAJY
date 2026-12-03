@@ -1,0 +1,82 @@
+.table-wrap {
+  margin: 0 8px 8px;
+  overflow: auto;
+  flex: 1;
+  background: #ffffff;
+  border-radius: 0 0 8px 8px;
+  border: 1px solid #e8e4da;
+  border-top: none;
+}
+
+.constat-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: 12px;
+  color: #1e2a3a;
+}
+
+.constat-table th {
+  background: #ffffff;
+  color: #1e2a3a;
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 11px;
+  border-bottom: 1px solid #e8e4da;
+}
+
+.constat-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f1eee6;
+  background: #ffffff;
+  color: #1e2a3a;
+  cursor: pointer;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.constat-table tr:hover td {
+  background: #faf8f3;
+}
+
+.constat-table tr.row-selected td {
+  background: #f0ece1;
+}
+
+.constat-table tr.row-selected:hover td {
+  background: #ece6d8;
+}
+
+.constat-table tr.row-archived td {
+  opacity: 0.5;
+  font-style: italic;
+}
+
+/* ─── Badge (pastille) à l'intérieur des cellules Phase / Nature ───── */
+.cell-phase,
+.cell-nature {
+  text-align: left;
+  background-color: #ffffff;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 12px;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+/* Phase */
+.badge[data-value="OPR"] { background: #eebc72; color: #000000; }
+.badge[data-value="Levée des réserves"] { background: #4c5c64; color: #ffffff; }
+.badge[data-value="PV fumigène"] { background: #bc9fd5; color: #5c4a00; }
+.badge[data-value="Réception de supports"] { background: #bcd4e6; color: #1e2a3a; }
+
+/* Nature */
+.badge[data-value="Observation"] { background: #74bca5; color: #ffffff; }
+.badge[data-value="Non-conformité"] { background: #8d3a46; color: #ffffff; }
+.badge[data-value="Réserve"] { background: #000000; color: #ffffff; }
