@@ -20,9 +20,10 @@ exports.activer = async (req, res) => {
       return res.status(403).json({ message: 'Cette licence a expiré.' });
     }
     // usage_unique peut être absent selon la table : on ne bloque que s'il vaut explicitement true
-    if (licence.usage_unique === true && licence.statut === 'active') {
-      return res.status(409).json({ message: 'Cette licence est déjà utilisée.' });
-    }
+    const estDemo = licence.code === 'EKAJY-DEMO';
+if (!estDemo && licence.usage_unique === true && licence.statut === 'active') {
+  return res.status(409).json({ message: 'Cette licence est déjà utilisée.' });
+}
 
     await pool.query(
       `UPDATE licences
