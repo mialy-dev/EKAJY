@@ -11,23 +11,25 @@ const pool = new Pool(
         port: process.env.DB_PORT || 5432,
         database: process.env.DB_NAME || 'ekajy',
         user: process.env.DB_USER || 'postgres',
-        password: process.env.DB_PASSWORD || 'postgres',
+        password: process.env.DB_PASSWORD || 'ekajy12345',
       }
 );
 
-pool.on('connect', (client) => {
-  client.query("SET client_encoding = 'UTF8'");
+// Message affiché une seule fois (l'événement 'connect' se répète à chaque nouvelle connexion)
+pool.once('connect', () => {
   console.log('PostgreSQL connecté avec succès');
+});
+
+pool.on('error', (err) => {
+  console.error('Erreur PostgreSQL:', err);
 });
 
 // Normalise les statuts NULL au démarrage
 pool.query(`
   UPDATE projets  SET statut = 'remarques_localisation' WHERE statut IS NULL;
-  UPDATE constats SET statut = 'Prêt'    WHERE statut IS NULL;
-`).catch(() => {});
-
-pool.on('error', (err) => {
-  console.error('Erreur PostgreSQL:', err);
+  UPDATE constats SET statut = 'Prêt' WHERE statut IS NULL;
+`).catch((err) => {
+  console.error('Normalisation des statuts impossible :', err.message);
 });
 
 module.exports = pool;

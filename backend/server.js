@@ -1,10 +1,8 @@
-const express = require('express');
-const cors = require('cors');
-const path = require('path');
-const compression = require('compression');
-const pool = require('./config/database');
 require('dotenv').config();
 
+const express = require('express');
+const path = require('path');
+const compression = require('compression');
 const app = express();
 
 app.use(compression({ level: 6, threshold: 1024 }));
@@ -21,41 +19,46 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
-// Routes
-app.use('/api/auth',          require('./routes/authRoutes'));
+// ── Routes publiques (avant le middleware d'authentification) ──
+app.use('/api/auth',     require('./routes/authRoutes'));
+app.use('/api/licences', require('./routes/licenceRoutes'));
 
-// Route photos publique (chargée via <img src=...>, pas de token possible)
+// Photos publiques (chargées via <img src=...>, pas de token possible)
 app.get('/api/photos/:id', require('./controllers/remarquesController').getPhoto);
 
-// Bloquer les écritures pour le rôle testeur
+// ── Routes protégées ──
 const authenticateToken = require('./middleware/auth');
 const blockerDemo       = require('./middleware/blockerDemo');
 app.use('/api', (req, res, next) => {
-  if (req.path.startsWith('/auth/')) return next();
   authenticateToken(req, res, () => blockerDemo(req, res, next));
 });
-app.use('/api/projets',       require('./routes/projetRoutes'));
-app.use('/api/constats',      require('./routes/constatRoutes'));
-app.use('/api/entreprise',    require('./routes/entrepriseRoutes'));
-app.use('/api/admin/entreprises', require('./routes/adminEntrepriseRoutes'));
-app.use('/api/utilisateurs',  require('./routes/utilisateurRoutes'));
-app.use('/api/notifications', require('./routes/notificationRoutes'));
-app.use('/api/reserves',      require('./routes/reserveRoutes'));
-app.use('/api/stats',         require('./routes/statsRoutes'));
-app.use('/api',               require('./routes/remarquesRoutes'));
-app.use('/api',               require('./routes/documentRoutes'));
-app.use('/api/test-email',    require('./routes/testEmailRoutes'));
-app.use('/api/demandes',      require('./routes/demandeRoutes'));
-app.use('/api/rapports-entretien', require('./routes/rapportEntretienRoutes'));
-app.use('/api/temps-tache',   require('./routes/tempsTache'));
-app.use('/api/descriptions',  require('./routes/descriptionRoutes'));
 
-// Sert le frontend buildé
+app.use('/api/projets',            require('./routes/projetRoutes'));
+app.use('/api/constats',           require('./routes/constatRoutes'));
+app.use('/api/entreprise',         require('./routes/entrepriseRoutes'));
+app.use('/api/admin/entreprises',  require('./routes/adminEntrepriseRoutes'));
+app.use('/api/utilisateurs',       require('./routes/utilisateurRoutes'));
+app.use('/api/notifications',      require('./routes/notificationRoutes'));
+app.use('/api/reserves',           require('./routes/reserveRoutes'));
+app.use('/api/stats',              require('./routes/statsRoutes'));
+app.use('/api',                    require('./routes/remarquesRoutes'));
+app.use('/api',                    require('./routes/documentRoutes'));
+app.use('/api/test-email',         require('./routes/testEmailRoutes'));
+app.use('/api/demandes',           require('./routes/demandeRoutes'));
+app.use('/api/rapports-entretien', require('./routes/rapportEntretienRoutes'));
+app.use('/api/temps-tache',        require('./routes/tempsTache'));
+app.use('/api/descriptions',       require('./routes/descriptionRoutes'));
+
+// Une route /api inconnue renvoie du JSON, pas index.html
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Route introuvable' });
+});
+
+// ── Frontend buildé ──
 app.use(express.static(path.join(__dirname, '../frontend/dist'), {
   maxAge: '1y',
   immutable: true,
   setHeaders(res, filePath) {
-    // index.html ne doit pas être mis en cache
     if (filePath.endsWith('index.html')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
@@ -65,10 +68,15 @@ app.get('*splat', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/dist', 'index.html'));
 });
 
-// Job notifications deadlines réserves
-require('./jobs/notifDeadlines');
+// Gestionnaire d'erreurs global
+app.use((err, req, res, next) => {
+  console.error('[Erreur]', err);
+  res.status(err.status || 500).json({ message: 'Erreur serveur' });
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur le port ${PORT}`);
+  // Le job démarre après l'écoute, pour ne pas ouvrir une connexion en même temps que le reste
+  require('./jobs/notifDeadlines');
 });
