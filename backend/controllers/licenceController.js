@@ -1,47 +1,110 @@
-﻿const pool = require('../config/database');
+﻿
+const pool = require('../config/database');
 
-exports.activer = async (req, res) => {
+exports.activerLicence = async (req, res) => {
   try {
-    const code = String(req.body.code || '').trim().toUpperCase();
+    // Récupération sécurisée de la clé
+    const code = String(req.body?.code || '')
+      .trim()
+      .toUpperCase();
+
+    // Vérifier si une clé a été saisie
     if (!code) {
-      return res.status(400).json({ message: 'Veuillez saisir votre clé de licence.' });
+      return res.status(400).json({
+        success: false,
+        message: 'Veuillez saisir votre clé de licence.'
+      });
     }
 
-    const { rows } = await pool.query('SELECT * FROM licences WHERE code = $1', [code]);
-    const licence = rows[0];
+    // Rechercher la licence dans PostgreSQL
+    const result = await pool.query(
+      `SELECT *
+       FROM licences
+       WHERE UPPER(code) = $1
+       LIMIT 1`,
+      [code]
+    );
 
+    const licence = result.rows[0];
+
+    // Licence introuvable
     if (!licence) {
-      return res.status(404).json({ message: 'Clé de licence invalide.' });
+      return res.status(404).json({
+        success: false,
+        message: 'Clé de licence invalide.'
+      });
     }
-    if (licence.statut === 'revoquee') {
-      return res.status(403).json({ message: 'Cette licence a été révoquée.' });
-    }
-    if (licence.date_expiration && new Date(licence.date_expiration) < new Date()) {
-      return res.status(403).json({ message: 'Cette licence a expiré.' });
-    }
-    // usage_unique peut être absent selon la table : on ne bloque que s'il vaut explicitement true
-    const estDemo = licence.code === 'EKAJY-DEMO';
-if (!estDemo && licence.usage_unique === true && licence.statut === 'active') {
-  return res.status(409).json({ message: 'Cette licence est déjà utilisée.' });
-}
 
+    // Vérifier si la licence est révoquée
+    if (licence.statut === 'revoquee') {
+      return res.status(403).json({
+        success: false,
+        message: 'Cette licence a été révoquée.'
+      });
+    }
+
+    // Vérifier la date d'expiration
+    if (
+      licence.date_expiration &&
+      new Date(licence.date_expiration) < new Date(new Date().toDateString())
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Cette licence a expiré.'
+      });
+    }
+
+    // Licence de démonstration : utilisation autorisée sans limite
+    if (code === 'EKAJY-DEMO') {
+      return res.status(200).json({
+        success: true,
+        message: 'Licence de démonstration valide.',
+        licence: {
+          code: licence.code,
+          statut: 'active',
+          usage_unique: false,
+          type: 'demo'
+        }
+      });
+    }
+
+    // Vérifier si la licence a déjà été utilisée
+    if (
+      licence.usage_unique === true &&
+      licence.statut === 'active'
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: 'Cette licence a déjà été utilisée.'
+      });
+    }
+
+    // Activer la licence dans la base de données
     await pool.query(
       `UPDATE licences
-          SET statut = 'active', date_activation = NOW()
-        WHERE id = $1`,
+       SET statut = 'active',
+           date_activation = NOW()
+       WHERE id = $1`,
       [licence.id]
     );
 
-    res.json({
-  message: 'Licence activée.',
-  code: licence.code,
-  type: licence.code === 'EKAJY-DEMO' ? 'demo' : 'pro'
-});
-  } catch (err) {
-    console.error('[licence] activer :', err.message);
-    res.status(500).json({
-      message: 'Erreur serveur.',
-      detail: process.env.NODE_ENV === 'production' ? undefined : err.message
+    return res.status(200).json({
+      success: true,
+      message: 'Licence activée avec succès.',
+      licence: {
+        code: licence.code,
+        statut: 'active',
+        usage_unique: licence.usage_unique,
+        type: 'pro'
+      }
+    });
+
+  } catch (error) {
+    console.error('[licence] Erreur activation :', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Erreur serveur lors de l’activation.'
     });
   }
 };

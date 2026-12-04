@@ -22,6 +22,6 @@
   },
   "homepage": "https://github.com/antsasoa308-coder/EKAJY#readme",
   "devDependencies": {
-    "concurrently": "^10.0.3"
+    "concurrently": "^10.1.0"
   }
 }

@@ -20,27 +20,46 @@ function Login({ onLogin, onMotDePasseOublie }) {
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const res  = await fetch('/api/auth/login', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
-        body:    JSON.stringify({ email, mot_de_passe: password })
-      });
-      const data = await res.json();
-      if (!data.success) { setError(data.message); return; }
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('user',  JSON.stringify(data.user));
-      onLogin(data.user);
-    } catch {
-      setError('Erreur de connexion au serveur');
-    } finally {
-      setLoading(false);
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  setError('');
+  setLoading(true);
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        mot_de_passe: password
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      setError(data.message || 'Identifiants incorrects');
+      return;
     }
-  };
+
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+
+    onLogin(data.user);
+
+  } catch (error) {
+    console.error('Erreur de connexion :', error);
+    setError('Impossible de contacter le serveur.');
+
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="login-wrap">
