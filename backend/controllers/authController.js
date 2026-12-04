@@ -1,9 +1,10 @@
-
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const pool = require('../config/database');
 const emailService = require('../services/emailService');
+
+const DEBUG = process.env.AUTH_DEBUG === 'true';
 
 // Détecter les colonnes de mot de passe disponibles
 async function getPasswordColumns() {
@@ -41,6 +42,22 @@ async function savePasswordHash(userId, hash) {
   );
 }
 
+// Vérifie le mot de passe contre TOUS les hashes disponibles
+async function verifyPassword(plain, user) {
+  const hashes = [user.mot_de_passe, user.password_hash].filter(
+    h => typeof h === 'string' && h.length > 0
+  );
+
+  for (const hash of hashes) {
+    try {
+      if (await bcrypt.compare(String(plain), hash)) return true;
+    } catch (err) {
+      // hash invalide (ex: mot de passe en clair) : on essaie le suivant
+    }
+  }
+  return false;
+}
+
 // CONNEXION
 exports.login = async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
@@ -54,38 +71,44 @@ exports.login = async (req, res) => {
   }
 
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET absent des variables d\'environnement');
+    }
+
     const { rows } = await pool.query(
       `SELECT *
        FROM utilisateurs
-       WHERE LOWER(email) = $1
-         AND actif = TRUE`,
+       WHERE LOWER(TRIM(email)) = $1
+       LIMIT 1`,
       [email]
     );
 
-  const user = rows[0];
+    const user = rows[0];
 
-console.log('Email reçu:', email);
-console.log('body:', {
-  email: req.body?.email,
-  mot_de_passe: req.body?.mot_de_passe ? '[FOURNI]' : '[ABSENT]'
-});
-console.log('user trouvé:', !!user);
+    if (DEBUG) {
+      console.log('[LOGIN] email:', email);
+      console.log('[LOGIN] user trouvé:', !!user);
+      if (user) {
+        console.log('[LOGIN] actif:', user.actif, '| compte_actif:', user.compte_actif);
+        console.log(
+          '[LOGIN] mot_de_passe:',
+          user.mot_de_passe ? `${String(user.mot_de_passe).slice(0, 4)}… (len ${String(user.mot_de_passe).length})` : 'vide',
+          '| password_hash:',
+          user.password_hash ? `${String(user.password_hash).slice(0, 4)}… (len ${String(user.password_hash).length})` : 'vide'
+        );
+      }
+    }
 
-const hash = user?.mot_de_passe || user?.password_hash;
-
-    if (!user || !hash) {
+    if (!user) {
       return res.status(401).json({
         success: false,
         message: 'Identifiants incorrects'
       });
     }
 
-    const valid = await bcrypt.compare(
-  String(mot_de_passe),
-  String(hash)
-);
+    const valid = await verifyPassword(mot_de_passe, user);
 
-console.log('mot de passe valide:', valid);
+    if (DEBUG) console.log('[LOGIN] mot de passe valide:', valid);
 
     if (!valid) {
       return res.status(401).json({
@@ -94,8 +117,12 @@ console.log('mot de passe valide:', valid);
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      throw new Error('JWT_SECRET absent du fichier .env');
+    // Le mot de passe est bon : on vérifie ensuite l'état du compte
+    if (user.actif === false || user.compte_actif === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Compte non activé ou désactivé'
+      });
     }
 
     const token = jwt.sign(
@@ -197,12 +224,13 @@ exports.motDePasseOublie = async (req, res) => {
     const { rows } = await pool.query(
       `SELECT *
        FROM utilisateurs
-       WHERE LOWER(email) = $1 AND actif = TRUE`,
+       WHERE LOWER(TRIM(email)) = $1`,
       [email]
     );
 
-    if (rows.length) {
-      const user = rows[0];
+    const user = rows[0];
+
+    if (user && user.actif !== false) {
       const token = randomUUID();
       const expires = new Date(Date.now() + 60 * 60 * 1000);
 
@@ -223,6 +251,7 @@ exports.motDePasseOublie = async (req, res) => {
       });
     }
 
+    // Même réponse que l'email existe ou non (évite de révéler les comptes)
     return res.json({
       success: true,
       message: 'Si cet email existe, un lien a été envoyé'
