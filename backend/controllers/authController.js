@@ -62,9 +62,16 @@ exports.login = async (req, res) => {
       [email]
     );
 
-    const user = rows[0];
+  const user = rows[0];
 
-    const hash = user?.mot_de_passe || user?.password_hash;
+console.log('Email reçu:', email);
+console.log('body:', {
+  email: req.body?.email,
+  mot_de_passe: req.body?.mot_de_passe ? '[FOURNI]' : '[ABSENT]'
+});
+console.log('user trouvé:', !!user);
+
+const hash = user?.mot_de_passe || user?.password_hash;
 
     if (!user || !hash) {
       return res.status(401).json({
@@ -74,9 +81,11 @@ exports.login = async (req, res) => {
     }
 
     const valid = await bcrypt.compare(
-      String(mot_de_passe),
-      String(hash)
-    );
+  String(mot_de_passe),
+  String(hash)
+);
+
+console.log('mot de passe valide:', valid);
 
     if (!valid) {
       return res.status(401).json({
